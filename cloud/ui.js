@@ -1,3 +1,4 @@
+import {giftFromURL,redeemAccessCode} from './access-code.js';
 import {plan,planName} from '../beta/api.js';
 import {accountClient} from './client.js';
 import {cloudConfig} from './config.js';
@@ -16,9 +17,12 @@ async function start(){
  const header=document.querySelector('.workspace-header,.app-header');
  if(header){header.classList.add('has-cloud-entry');header.append(entry);}else document.body.append(entry);
  const accountHost=document.getElementById('cloudAccount');
+ const giftCode=accountHost?giftFromURL(location.search):'';let giftAttemptedFor='';
  const dialog=document.createElement(accountHost?'section':'dialog');dialog.className='cloud-dialog no-print';dialog.setAttribute('aria-labelledby','cloudTitle');
  dialog.innerHTML=`<header><h2 id="cloudTitle">My cloud boards</h2><button type="button" data-close aria-label="Close cloud boards">Close</button></header>
  <p data-plan>Free account · two boards total across all visual tools.</p><p role="status" aria-live="polite" data-status></p>
+ <section data-gift hidden><h3>Your planner gift</h3><p>Six months of Family access, starting when you redeem PLANNER6. No credit card or automatic billing. Once per account. Afterward, your account returns to Free unless other paid access is active.</p><p data-gift-status role="status"></p></section>
+ <form data-code hidden><label>Access code<input data-access-code maxlength="32" autocomplete="off" required></label><button type="submit">Redeem access code</button></form>
  <form data-login>
  <div class="auth-options" aria-label="Sign-in options"><button type="button" data-auth-choice="password" aria-pressed="true">Email &amp; password</button><button type="button" data-auth-choice="signup" aria-pressed="false">Create account</button><button type="button" data-auth-choice="link" aria-pressed="false">Email me a magic link</button></div><label hidden>Account access<select data-auth-mode><option value="password">Sign in with a password</option><option value="signup">Create a password account</option><option value="link">Email me a sign-in link</option><option value="reset">Set or reset my password</option></select></label><button type="button" data-auth-choice="reset" class="auth-reset">Forgot password?</button>
  <label>Your adult account email<input data-email type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254"></label>
@@ -30,6 +34,10 @@ async function start(){
  <section data-review hidden><h3>Review before saving</h3><p>Only settings will upload. Person/team names, dates, checkmarks, earned tokens, homework entries, custom images, and session results are excluded. Review all remaining text below. Go back to the editor to remove anything personal.</p><ul data-text></ul><details><summary>See every setting being uploaded</summary><pre data-preview></pre></details><label class="cloud-check"><input type="checkbox" data-attest> <span data-statement></span></label><div class="cloud-actions"><button type="button" data-save disabled>Confirm and save</button><button type="button" data-back>Back</button></div></section>`;
  if(accountHost){accountHost.replaceChildren(dialog);dialog.classList.add('cloud-account-page');dialog.showModal=()=>{};dialog.close=()=>{};dialog.querySelector('[data-close]').hidden=true;}else document.body.append(dialog);
  const q=s=>dialog.querySelector(s),status=q('[data-status]');q('[data-statement]').textContent=S.ATTESTATION;
+ q('[data-gift]').hidden=!giftCode;q('[data-code]').hidden=true;
+ q('[data-access-code]').value=giftCode;
+ q('[data-code]').onsubmit=e=>{e.preventDefault();run(async()=>{const c=await sdk();const result=await redeemAccessCode(c,q('[data-access-code]').value.trim());showGift(result);await refresh();});};
+ function showGift(result){q('[data-gift]').hidden=false;q('[data-gift-status]').textContent=(result.alreadyRedeemed?'Already redeemed. Your planner gift ends ':'Your six months of Family access are active through ')+new Date(result.expiresAt).toLocaleDateString()+'.';}
  let limit=2;
  let client,user,rows=[],pending=null,busy=false,authRevision=0,recovery=false;
  const message=(t,kind='info')=>{status.textContent=t;status.dataset.kind=kind;};
@@ -39,7 +47,7 @@ async function start(){
  const icon=out=>`<svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${out?'M17 7l-1.41 1.41L18.17 11H9v2h9.17l-2.58 2.59L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4z':'M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5zM20 3h-8v2h8v14h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z'}"/></svg>`;
  signIn.innerHTML=icon(false)+'<span class="nav-label">Sign in</span>';signOut.innerHTML=icon(true)+'<span class="nav-label">Sign out</span>';
  accountNav.append(signIn,signOut);(document.querySelector('.workspace-sidebar-footer')||document.querySelector('.workspace-sidebar'))?.append(accountNav);
- function accountState(signedIn){signIn.hidden=signedIn;signOut.hidden=!signedIn;const title=document.getElementById('accountPageTitle');if(title)title.textContent=signedIn?'My account':'Sign in';q('#cloudTitle').textContent=signedIn?'My cloud boards':'Sign in to your account';}
+ function accountState(signedIn){signIn.hidden=signedIn;signOut.hidden=!signedIn;const title=document.getElementById('accountPageTitle');if(title)title.textContent=signedIn?'My account':giftCode?'Create your account':'Sign in';q('#cloudTitle').textContent=signedIn?'My cloud boards':'Sign in to your account';}
  signOut.onclick=()=>{dialog.showModal();q('[data-signout]').click();};
  async function sdk(){
   if(!navigator.onLine)throw Error("Cloud accounts need internet. Use a local save or downloaded offline copy instead.");
@@ -51,8 +59,12 @@ async function start(){
   pending=null;q('[data-review]').hidden=true;q('[data-attest]').checked=false;q('[data-save]').disabled=true;
   const c=await sdk(),{data,error}=await c.auth.getUser();user=error?null:data.user;accountState(!!user);
   if(recovery){showRecovery();return;}
-  q('[data-login]').hidden=!!user;q('[data-library]').hidden=!user;q('[data-slots]').replaceChildren();rows=[];
+  q('[data-code]').hidden=!accountHost||!user;q('[data-login]').hidden=!!user;q('[data-library]').hidden=!user;q('[data-slots]').replaceChildren();rows=[];
   if(!user){limit=2;q('[data-plan]').textContent='Free account · two boards total across all visual tools.';return;}
+  if(accountHost&&giftAttemptedFor!==user.id){
+   const code=giftCode||user.user_metadata?.routines_planner_gift;
+   if(code==='PLANNER6'){giftAttemptedFor=user.id;try{showGift(await redeemAccessCode(c,code));}catch(e){q('[data-gift]').hidden=false;q('[data-gift-status]').textContent=e.message+' You can retry using the access code field.';}}
+  }
   const access=await plan();limit=access.boardLimit;q('[data-plan]').textContent=planName(access)+' · '+limit+' cloud board slots.';
   dispatchEvent(new Event('routines-account-signed-in'));
   const response=await c.from('routine_cloud_boards').select('slot,payload,revision,updated_at').order('slot');
@@ -129,12 +141,12 @@ async function start(){
   const email=q('[data-email]').value.trim(),mode=authMode.value;message(mode==='password'?'Signing you in…':mode==='signup'?'Creating your account…':'Requesting your email link…');const c=await sdk();
   if(mode==='reset'){await sendReset(c,email);return;}
   if(mode==='link'){
-   const {error}=await c.auth.signInWithOtp({email,options:{emailRedirectTo:authReturn,data:{routines_account:true}}});
+   const {error}=await c.auth.signInWithOtp({email,options:{emailRedirectTo:authReturn,data:{routines_account:true,...(giftCode?{routines_planner_gift:giftCode}:{})}}});
    if(error)throw Error('Could not send a sign-in link. Please wait a minute and try again.');
    message('Sign-in link requested for '+email+'. Check your inbox and spam or junk folder. Open the newest link on the device you want to sign in on. If it does not arrive, check the address and try again after a minute.','success');return;
   }
   if(mode==='signup'){
-   const {error}=await c.auth.signUp({email,password:password.value,options:{emailRedirectTo:authReturn,data:{routines_account:true}}});
+   const {error}=await c.auth.signUp({email,password:password.value,options:{emailRedirectTo:authReturn,data:{routines_account:true,...(giftCode?{routines_planner_gift:giftCode}:{})}}});
    if(error)throw Error(error.code==='weak_password'?'Choose a stronger password and try again.':'Could not create the account. Check your email and password or try again later.');
    password.value='';message('Check '+email+' for a verification link before signing in. Check spam or junk too. Already have an account? Choose Sign in or Forgot password.','success');return;
   }
@@ -152,6 +164,7 @@ async function start(){
  });};
  dialog.querySelectorAll('[data-auth-choice]').forEach(button=>button.onclick=()=>{authMode.value=button.dataset.authChoice;authMode.onchange();});
  try{const requested=sessionStorage.getItem('routines.account.mode');if(accountHost&&requested==='reset'){authMode.value='reset';sessionStorage.removeItem('routines.account.mode');}}catch{}
+ if(accountHost&&(giftCode||new URLSearchParams(location.search).get('mode')==='signup'))authMode.value='signup';
  const returnError=new URLSearchParams(location.hash.slice(1)).has('error')||new URLSearchParams(location.search).has('error');
  authMode.onchange();
  q('[data-signout]').onclick=()=>run(async()=>{const {error}=await client.auth.signOut({scope:'local'});if(error)throw Error('Sign-out failed. Try again.');await refresh();message('Signed out on this device.');});
@@ -167,6 +180,6 @@ async function start(){
  // Sign-in return and cross-tool opening never auto-upload any local data.
  if(!accountHost){try{const c=await sdk();const {data}=await c.auth.getSession();accountState(!!data.session?.user);}catch{accountState(false);}}
  if(accountHost||new URLSearchParams(location.search).has('cloudSlot')){
-  await run(async()=>{dialog.showModal();await refresh();if(recovery)return;const slot=Number(new URLSearchParams(location.search).get('cloudSlot'));history.replaceState(null,'',location.pathname);const row=rows.find(r=>r.slot===slot);if(row)await open(row);else if(!user)message(returnError?'This email link could not sign you in. It may have expired or already been used. Request a new magic link or use your password.':'Choose how you’d like to sign in. New here? Choose Create account.',returnError?'error':'info');else message('You’re signed in. Your saved boards are below.','success');});
+  await run(async()=>{dialog.showModal();await refresh();if(recovery)return;const slot=Number(new URLSearchParams(location.search).get('cloudSlot'));history.replaceState(null,'',location.pathname);const row=rows.find(r=>r.slot===slot);if(row)await open(row);else if(!user)message(returnError?'This email link could not sign you in. It may have expired or already been used. Request a new magic link or use your password.':(giftCode?'Create your account below. Your planner gift will activate after you confirm your email.':'Choose how you’d like to sign in. New here? Choose Create account.'),returnError?'error':'info');else message('You’re signed in. Your saved boards are below.','success');});
  }
 }
