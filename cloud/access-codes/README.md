@@ -9,3 +9,5 @@ The link selects signup and passes an offer hint in signup metadata so it surviv
 Deploy schema.sql through the database migration tool, then index.ts as routines-access-code. The function verifies the bearer via auth.getUser itself, including email confirmation and anonymous-user rejection. Tables and RPC are service-only; RLS is intentionally deny-all to browsers. verify.sql uses a rollback-only synthetic account.
 
 To pause new redemptions, set enabled=false for PLANNER6. Existing grants continue until expiry. Administrative account details show the grant, reason, and expiry using the existing grant tools. No redemption emails or marketing messages are sent by this service.
+
+Permission fix: the service has no direct auth.users access. A private, service-only confirmation lookup retains database confirmation checks without granting the service access to account records. Per-account advisory transaction locking replaces the auth row lock. Regression verification switches to service_role before redemption (superuser-only tests miss this failure). For existing installs apply fix-service-permissions.sql.

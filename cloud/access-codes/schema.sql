@@ -8,12 +8,18 @@ grant all on public.routine_access_codes,public.routine_access_redemptions to se
 create index on public.routine_access_redemptions(code);
 create index on public.routine_access_redemptions(grant_id);
 insert into public.routine_access_codes(code,plan,months) values('PLANNER6','family',6);
+-- Exposes only a confirmation boolean to the service; no auth table grants.
+create or replace function routines_private.access_code_account_confirmed(who uuid) returns boolean language sql security definer set search_path='' as $$
+ select exists(select 1 from auth.users where id=who and email_confirmed_at is not null and not coalesce(is_anonymous,false));
+$$;
+revoke all on function routines_private.access_code_account_confirmed(uuid) from public,anon,authenticated;
+grant execute on function routines_private.access_code_account_confirmed(uuid) to service_role;
 create function public.routine_redeem_access_code(caller uuid,code_input text) returns jsonb language plpgsql set search_path='' as $$
 declare offer public.routine_access_codes; existing public.routine_access_redemptions; ident uuid; until_at timestamptz;
 begin
- if caller is null or not exists(select 1 from auth.users where id=caller and email_confirmed_at is not null and not coalesce(is_anonymous,false)) then raise exception 'Sign in with a confirmed email first.';end if;
+ if caller is null or not routines_private.access_code_account_confirmed(caller) then raise exception 'Sign in with a confirmed email first.';end if;
  -- Serialize per account so concurrent requests cannot create duplicate grants.
- perform 1 from auth.users where id=caller for update;
+ perform pg_advisory_xact_lock(hashtextextended('routines-access-code:'||caller::text,0));
  select * into offer from public.routine_access_codes where code=upper(trim(code_input));
  if offer.code is null then raise exception 'Enter a valid access code.';end if;
  select * into existing from public.routine_access_redemptions where user_id=caller and code=offer.code;
