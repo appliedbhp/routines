@@ -12,7 +12,7 @@ function render(show,cover=false){
   fillText:text=>texts.push(text),
   strokeText:text=>tracing.push(text)
  },{get:(target,key)=>key in target?target[key]:()=>{}});
- const logo={},qr={};
+ const logo={},qr={moduleCount:29};
  const scope={RoutinesPrintQR:{show},logo,qrCanvas:()=>qr,urlFor:()=>'/notebook-studio/?np=example',readable:value=>value,dims:()=>[816,1056],patterns:['lines'],document:{createElement:()=>({getContext:()=>context})}};
  vm.createContext(scope);
  vm.runInContext(source.slice(source.indexOf('function draw('),source.indexOf('function items(')),scope);
