@@ -1,0 +1,53 @@
+
+#abhp-notes{color:var(--ui-ink,#202b3c);font:14px/1.5 system-ui,sans-serif}
+#abhp-notes *{box-sizing:border-box}
+.notebook-layout{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:28px;align-items:start}
+.notebook-controls{background:white;border:1px solid #e1e5ea;border-radius:16px;padding:20px}
+.notebook-controls h2{font-size:17px;margin:0 0 16px}
+#abhp-notes .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+#abhp-notes label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600}
+#abhp-notes input,#abhp-notes select,#abhp-notes button{font:inherit;min-width:0}
+#abhp-notes select,#abhp-notes input[type=text],#abhp-notes input[type=number]{width:100%;min-height:40px;border:1px solid #cdd4de;border-radius:8px;background:#fff;color:inherit;padding:8px}
+#abhp-notes input[type=color]{width:100%;height:40px;border:1px solid #cdd4de;border-radius:8px}
+#abhp-notes input[type=range]{width:100%;accent-color:var(--ui-blue,#2459d3)}
+#abhp-notes output{color:#64748b;font-weight:400}
+#abhp-notes .check{flex-direction:row;align-items:center;grid-column:1/-1}
+#abhp-notes .check:has(input[hidden]){display:none}
+#abhp-notes .check input{width:17px;height:17px}
+#abhp-notes button{cursor:pointer;min-height:42px;border:1px solid #cdd4de;border-radius:8px;background:white;color:inherit;padding:9px 12px}
+#abhp-notes button:hover{background:var(--ui-soft,#eff4ff)}
+#abhp-notes button:disabled{opacity:.5;cursor:wait}
+#abhp-notes :focus-visible{outline:3px solid var(--ui-blue,#2459d3);outline-offset:3px}
+#abhp-notes .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#abhp-notes .presets button{padding:8px 3px;font-size:11px}
+#abhp-notes button[aria-pressed=true]{border-color:var(--ui-blue,#2459d3);background:var(--ui-soft,#eff4ff)}
+.sample{display:block;height:36px;margin:0 6px 7px;background-color:#fff;border:1px solid #e1e5ea;border-radius:3px}
+.lined{background-image:repeating-linear-gradient(transparent 0 7px,#a5b6c7 7px 8px)}
+.dots{background-image:radial-gradient(#8d9fb2 1px,transparent 1px);background-size:8px 8px}
+.graph{background-image:linear-gradient(#b9c7d5 1px,transparent 1px),linear-gradient(90deg,#b9c7d5 1px,transparent 1px);background-size:8px 8px}
+.handwriting{background-image:repeating-linear-gradient(transparent 0 7px,#7aa8d7 7px 8px,transparent 8px 15px,#dc9292 15px 16px,transparent 16px 24px)}
+#abhp-notes details{border-top:1px solid #e6e9ed;margin-top:20px;padding-top:16px}
+#abhp-notes summary{cursor:pointer;font-size:13px;font-weight:600}
+#abhp-notes .help,#abhp-notes .footer-help{font-size:12px;color:#586579;line-height:1.6}
+#abhp-notes .theme-label{margin-top:14px}
+#abhp-notes .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:24px}
+#abhp-notes .actions .primary{grid-column:1/-1;color:white;background:var(--ui-blue,#2459d3);border-color:var(--ui-blue,#2459d3)}
+#abhp-notes .status{font-size:13px;min-height:20px}
+#abhp-notes .linkbox{margin-top:12px}
+#abhp-notes .notebook-preview{background:#edf0f3;padding:16px 24px 20px;border-radius:16px;position:sticky;top:96px}
+#abhp-notes .preview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.preview-heading>span{font-size:10px;font-weight:700;letter-spacing:1px;color:#667489;white-space:nowrap}
+#abhp-notes .nav{display:flex;align-items:center;gap:6px}
+#abhp-notes .nav button{padding:6px 10px}
+#abhp-notes .sheet{max-width:540px;margin:auto;background:white;box-shadow:0 8px 24px #172c401a}
+#abhp-notes canvas{width:100%;height:auto;display:block}
+#abhp-notes .footer-help{text-align:center;margin:14px 0 0}
+#abhp-notes [hidden]{display:none!important}
+@media(max-width:1050px){.notebook-layout{grid-template-columns:minmax(245px,300px) minmax(0,1fr);gap:16px}#abhp-notes .notebook-preview{padding:14px}#abhp-notes .preview-heading{flex-wrap:wrap}}
+@media(max-width:820px){.notebook-layout{grid-template-columns:1fr}#abhp-notes .notebook-preview{position:static}#abhp-notes .presets{max-width:400px}.notebook-controls{padding:16px}}
+@media print{body>*:not(#abhp-notes-print){display:none!important}#abhp-notes-print{display:block!important;margin:0!important;padding:0!important}#abhp-notes-print img{display:block;width:100%;height:100%}html,body{margin:0!important;padding:0!important}}
+#abhp-notes .sheet{max-width:min(100%,540px)}
+.notebook-layout>section{min-width:0}
+
+.board-print-preview .notebook-controls{display:none}
+.board-print-preview .notebook-layout{grid-template-columns:1fr}

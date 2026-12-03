@@ -6,7 +6,7 @@
  async function load(path){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=new URL(path,root);s.onload=resolve;s.onerror=reject;document.head.append(s);});}
  await load('js/file-store.js');if(!globalThis.CloudBoardAdapter)await load('cloud/adapter.js');
  const LocalFiles=await import(new URL('js/local-files.js',root).href);
- const printOnly=!!(document.body.dataset.planner||document.body.dataset.memory);
+ const printOnly=!!(document.body.dataset.planner||document.body.dataset.memory||document.body.dataset.notebook);
  const F=BoardFiles,A=globalThis.PlanningAdapter||CloudBoardAdapter,main=document.querySelector('main'),initial=await A.current(),currentType=F.type(initial);
  let target=null,baseline=JSON.stringify(initial),dirty=false,lastError='',checking=false;
  const bar=document.createElement('section');bar.className='file-bar no-print';bar.setAttribute('aria-label','Board menu');
@@ -20,7 +20,7 @@
  const pageTitle=title||document.createElement('h1');
  pageTitle.textContent=document.querySelector('.workspace-sidebar a[aria-current="page"] .nav-label')?.textContent||pageTitle.textContent;
  pageTitle.classList.add('file-page-title');bar.prepend(pageTitle);main.prepend(bar);
- const descriptions={routine:'A little structure for everyday moments.','chore-chart':'Small steps. Shared responsibilities.','first-then':'Make the next step easy to see.','choice-board':'Make room for a choice.','task-strip':'One manageable step at a time.','now-next-later':'A clear picture of what comes next.','calm-down':'Find what feels helpful, together.','self-monitor':'A little focus. A moment to reflect.','homework-planner':'Make space for a calmer school week.','token-board':'Celebrate progress, one token at a time.'};
+ const descriptions={'notebook-studio':'A little more room for your thoughts. Make paper that works for you.',routine:'A little structure for everyday moments.','chore-chart':'Small steps. Shared responsibilities.','first-then':'Make the next step easy to see.','choice-board':'Make room for a choice.','task-strip':'One manageable step at a time.','now-next-later':'A clear picture of what comes next.','calm-down':'Find what feels helpful, together.','self-monitor':'A little focus. A moment to reflect.','homework-planner':'Make space for a calmer school week.','token-board':'Celebrate progress, one token at a time.'};
  const pageDescription=document.createElement('p');pageDescription.className='file-page-description';pageDescription.textContent=descriptions[currentType]||(document.body.dataset.memory?'Track the things you want to remember. Save the full sheet on this device.':printOnly?'Click on the page to write. Your entries stay on this device.':'Make a visual support that works for your family.');pageTitle.after(pageDescription);
  main.querySelectorAll(':scope > .intro, #routine-builder > .intro').forEach(el=>el.remove());
  function status(){saveState.textContent=lastError||(!target?'Not saved yet':dirty?(target.location==='cloud'&&!navigator.onLine?'Cloud unavailable · changes not synced':'Unsaved changes'):(target.location==='folder'?'Saved to folder · '+target.name:target.location==='cloud'?`Saved to cloud · ${target.count} saved · ${target.limit||2} slots available`:'Saved on this device ✓'));}

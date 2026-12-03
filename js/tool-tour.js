@@ -1,4 +1,5 @@
 const tours={
+ 'notebook-studio':[['.presets','Start with a page','Choose lined, dots, graph, or handwriting paper. Adjust paper size and spacing beside the live preview.'],['.notebook-controls details','Make it yours','Open tracing, notebook and cover, or appearance options to customize the paper.'],['.notebook-preview','Check each sheet','Use the preview arrows to inspect a cover or progressive guide spacing.'],['.actions','Print and keep a copy','Download the full notebook PDF or print one sheet. Save your setup on this device or export an .abhp file.']],
  'self-monitor':[
  ['#duration','Set a session length','Choose how long to practice staying on track. Set the check-in interval, then choose equal or random timing.'],
  ['#message','Make the check-in your own','Edit the student question. The student answers first; the adult independently rates whether the student is on track. Matching Yes answers earn 1 point and matching No answers earn ½ point by default. You can change the scoring.'],

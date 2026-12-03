@@ -12,7 +12,7 @@
     ['task-strip/', 'Task strip', 'ballot'], ['now-next-later/', 'Now–Next–Later', 'steppers'],
     ['calm-down/', 'Calm-down board', '♡'],
     ['self-monitor/', 'Self-monitor', 'done_all'],
-    ['homework-planner/', 'Homework planner', 'edit_document'],
+    ['homework-planner/', 'Homework planner', 'edit_document'], ['notebook-studio/', 'Notebook Studio', 'edit_document'],
     ['token-board/', 'Token board', '★'],
     ['yearly-planner/', 'Yearly', 'calendar_year'], ['quarterly-planner/', 'Quarterly', 'calendar_quarter'], ['monthly-planner/', 'Monthly', 'calendar_month'], ['weekly-planner/', 'Weekly', 'calendar_month'], ['daily-planner/', 'Daily', 'calendar_month'], ['committed-action-tracker/', 'Commitments', '✓'],
     ['meal-planner/', 'Meal planning', 'restaurant'], ['implementation-intentions/', 'Intentions', '◎'],
@@ -34,7 +34,7 @@
   const homeName=document.createElement('span');homeName.className='nav-label';homeName.textContent='Tools';home.append(homeMark,homeName);
   const overview=document.createElement('a');overview.href=root.href;overview.className='tools-overview';overview.textContent='All tools';overview.setAttribute('aria-label','All visual support tools');if(location.pathname.replace(/index\.html$/, '')===overview.pathname)overview.setAttribute('aria-current','page');
   nav.append(overview);
-  const groupFor = {'My Home':'Daily routines','Routine timer':'Daily routines','Chore chart':'Daily routines','Task strip':'Daily routines','Now–Next–Later':'Daily routines','First–Then board':'Choices & transitions','Choice board':'Choices & transitions','Calm-down board':'Choices & transitions','Self-monitor':'Learning & focus','Homework planner':'Learning & focus','Token board':'Learning & focus','Yearly':'Planning','Quarterly':'Planning','Monthly':'Planning','Weekly':'Planning','Daily':'Planning','Commitments':'Values and actions','Meal planning':'Planning','Intentions':'Values and actions','Maintenance':'Memory','Touchpoints':'Memory','Side Quest':'Arcade','Values Blaster':'Arcade','My Character':'Arcade','What’s New':'Resources'};
+  const groupFor = {'My Home':'Daily routines','Routine timer':'Daily routines','Chore chart':'Daily routines','Task strip':'Daily routines','Now–Next–Later':'Daily routines','First–Then board':'Choices & transitions','Choice board':'Choices & transitions','Calm-down board':'Choices & transitions','Self-monitor':'Learning & focus','Homework planner':'Learning & focus','Notebook Studio':'Learning & focus','Token board':'Learning & focus','Yearly':'Planning','Quarterly':'Planning','Monthly':'Planning','Weekly':'Planning','Daily':'Planning','Commitments':'Values and actions','Meal planning':'Planning','Intentions':'Values and actions','Maintenance':'Memory','Touchpoints':'Memory','Side Quest':'Arcade','Values Blaster':'Arcade','My Character':'Arcade','What’s New':'Resources'};
   globalThis.RoutineToolCatalog=tools.filter(t=>t[0]!=='whats-new/').map(t=>({id:t[0].replace('/',''),label:t[1],group:groupFor[t[1]]}));
   let collapsedGroups={};try{collapsedGroups=JSON.parse(localStorage.getItem('routines.collapsedGroups.v1')||'{}');}catch{}
   const order=['Daily routines','Choices & transitions','Learning & focus','Planning','Values and actions','Memory','Arcade','Resources'];
