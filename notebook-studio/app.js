@@ -38,7 +38,7 @@ if(s.pattern==='shaded-boxes')for(let y=top;y<bottom;y+=step)for(let xx=left;xx<
 x.restore();if(s.margin!=='none'){const col=s.lowInk?'#555555':s.marginColor;if(['left','both'].includes(s.margin))line(Math.max(left,s.offset),top,Math.max(left,s.offset),bottom,col,s.marginThickness);if(['right','both'].includes(s.margin))line(Math.min(right,w-s.offset),top,Math.min(right,w-s.offset),bottom,col,s.marginThickness);}
 }
 const qr=qrCanvas(urlFor(s)),qrSize=(qr.moduleCount+8)*4*96/300;
-const qrLeft=w-pad-qrSize,qrTop=h-pad-qrSize;
+const qrLeft=w-pad-qrSize,qrTop=h-20-qrSize;
 x.fillStyle='#ffffff';x.fillRect(qrLeft-6,qrTop-6,qrSize+6,qrSize+6);
 x.imageSmoothingEnabled=false;x.drawImage(qr,qrLeft,qrTop,qrSize,qrSize);x.imageSmoothingEnabled=true;
 x.save();x.textAlign='right';

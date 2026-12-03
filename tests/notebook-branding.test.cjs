@@ -46,7 +46,7 @@ test('paper uses the lower writing area with a right-aligned caption beside a cl
  assert.equal(caption.y,1012);
  assert.ok(r.lineEnds.some(([,y])=>y>900));
  const qrSize=(29+8)*4*96/300;
- assert.ok(r.fills.some(([x,y,w,h])=>x===816-40-qrSize-6&&y===1056-40-qrSize-6&&w===qrSize+6&&h===qrSize+6));
+ assert.ok(r.fills.some(([x,y,w,h])=>x===816-40-qrSize-6&&y===1056-20-qrSize-6&&w===qrSize+6&&h===qrSize+6));
  assert.equal(r.texts.filter(text=>text.startsWith('Scan to recreate')).length,1);
  assert.ok(!r.texts.some(text=>text.startsWith('Print at actual size')));
 });
