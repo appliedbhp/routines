@@ -1,0 +1,17 @@
+# Routines by Applied Behavioral Health Practice
+
+> Free tools for everyday routines, learning, planning, and visual supports. Create resources for use on screen or in print, from childhood through adulthood.
+
+## Public resources
+- [All tools](https://routines.getadhd.care/)
+- [Routine timer](https://routines.getadhd.care/routine/)
+- [Task strip](https://routines.getadhd.care/task-strip/)
+- [Weekly planner](https://routines.getadhd.care/weekly-planner/)
+- [Notebook Studio](https://routines.getadhd.care/notebook-studio/)
+- [Public sitemap](https://routines.getadhd.care/sitemap.xml)
+
+## Related GetADHD.care platforms
+- [Roadmap assessment and planning](https://roadmap.getadhd.care/)
+- [The Station professional directory](https://station.getadhd.care/directory)
+
+Private account data, saved work, and administrative interfaces are not intended for indexing.
