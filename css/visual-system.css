@@ -190,3 +190,13 @@
  body[data-site-theme="classic"] .workspace-sidebar a:focus-visible,
  body[data-site-theme="classic"] .visitor-features a:focus-visible{outline-color:#795300}
 }
+
+@media screen {
+ .calm-ui .workspace-header .ecosystem-nav,.calm-ui .app-header .ecosystem-nav{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;font:700 12px/1.3 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;margin:0 auto}
+ .calm-ui .workspace-header .ecosystem-nav a,.calm-ui .app-header .ecosystem-nav a{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 9px;border:1px solid transparent;border-radius:99px;text-decoration:none;color:#021b49;white-space:nowrap}
+ .calm-ui .workspace-header .ecosystem-nav a:hover,.calm-ui .app-header .ecosystem-nav a:hover,.calm-ui .workspace-header .ecosystem-nav a:focus-visible,.calm-ui .app-header .ecosystem-nav a:focus-visible{border-color:#b48622;outline:none}
+ .calm-ui .workspace-header .ecosystem-nav a[aria-current],.calm-ui .app-header .ecosystem-nav a[aria-current]{background:#efae08;color:#021b49}
+ .ecosystem-nav .route-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;display:inline-block}.ecosystem-nav .route-navigate{background:#367eaf}.ecosystem-nav .route-connect{background:#021b49;border:1px solid #a6bdd5}.ecosystem-nav .route-do{background:#efae08;border:1px solid #795300}
+ @media(max-width:1050px){.calm-ui .workspace-header .ecosystem-nav,.calm-ui .app-header .ecosystem-nav{flex:1 0 100%;order:10;justify-content:center;padding-top:4px}}
+ @media(max-width:480px){.calm-ui .workspace-header .ecosystem-nav a,.calm-ui .app-header .ecosystem-nav a{font-size:11px;padding:5px 7px}}
+}
