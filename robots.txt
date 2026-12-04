@@ -1,4 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /account/
+Disallow: /admin/
+Disallow: /open/
+Disallow: /api/
 
 Sitemap: https://routines.getadhd.care/sitemap.xml
