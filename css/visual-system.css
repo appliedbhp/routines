@@ -160,3 +160,33 @@
  .subject-image[role="button"]{cursor:pointer}
  .subject-image[role="button"]:focus-visible{outline:3px solid var(--ui-blue,#3185fc);outline-offset:3px;border-radius:5px}
 }
+
+/* GetADHD.care / Routines — Signal Gold default theme.
+   Custom audience palettes and printable board colors are intentionally unchanged. */
+@media screen {
+ :root{--ui-blue:#795300;--ui-blue-hover:#684600;--ui-soft:#fff2cb;--ui-canvas:#fffaf0;--ui-ink:#021b49}
+ body[data-site-theme="classic"]{--ui-border:#e5d9b8;--ui-muted:#586578}
+ body[data-site-theme="classic"] .workspace-home-mark{color:#b78100}
+ body[data-site-theme="classic"] .workspace-home{color:#021b49}
+ body[data-site-theme="classic"].calm-ui .workspace-sidebar nav a[aria-current=page]{background:#fff2cb;color:#654300}
+ body[data-site-theme="classic"].calm-ui .workspace-sidebar nav a:hover{background:#fff8e5;color:#021b49}
+ body[data-site-theme="classic"].calm-ui button.primary,
+ body[data-site-theme="classic"].calm-ui .primary-btn,
+ body[data-site-theme="classic"].calm-ui .file-modes .file-primary-action,
+ body[data-site-theme="classic"].calm-ui .file-modes .file-primary-action[aria-pressed=true],
+ body[data-site-theme="classic"] .landing-actions a:first-child,
+ body[data-site-theme="classic"] .visitor-features-footer a{background:#efae08;border-color:#efae08;color:#021b49}
+ body[data-site-theme="classic"].calm-ui button.primary:hover:not(:disabled),
+ body[data-site-theme="classic"].calm-ui .file-modes .file-primary-action:hover,
+ body[data-site-theme="classic"] .landing-actions a:first-child:hover,
+ body[data-site-theme="classic"] .visitor-features-footer a:hover{background:#f2c451;border-color:#b77f00;color:#021b49}
+ body[data-site-theme="classic"] .library-heading h1{color:#021b49;background:linear-gradient(112deg,#021b49 0%,#795300 70%,#a57000 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;padding:.04em .06em .08em 0}
+ body[data-site-theme="classic"] .library-heading .library-eyebrow{color:#795300!important}
+ body[data-site-theme="classic"].calm-ui .library-filters button[aria-pressed=true]{background:#fff2cb;color:#654300}
+ body[data-site-theme="classic"] .tool-card h2,body[data-site-theme="classic"] .tool-card-link{color:#795300}
+ body[data-site-theme="classic"] .tool-card:hover{border-color:#efae08}
+ body[data-site-theme="classic"] .tool-library .tool-preview{background:#fff2cb;color:#795300;border-bottom-color:#e5d9b8}
+ body[data-site-theme="classic"] .landing-actions a:focus-visible,
+ body[data-site-theme="classic"] .workspace-sidebar a:focus-visible,
+ body[data-site-theme="classic"] .visitor-features a:focus-visible{outline-color:#795300}
+}
