@@ -131,7 +131,7 @@
   const portalScript=document.createElement('script');portalScript.type='module';portalScript.src=new URL('admin/portal.js',root);document.head.append(portalScript);
   const header=document.querySelector('.workspace-header,.app-header');
   import(new URL('js/brand-logo.js',root).href).then(m=>m.applyBrandLogo(header));
-  if(header){header.prepend(mobileToggle);const allTools=document.createElement('a');allTools.className='workspace-all-tools';allTools.href=root.href;allTools.textContent='All tools';header.append(allTools);}
+  if(header){header.prepend(mobileToggle);const existing=document.querySelector('.ecosystem-bar');let platformNav=existing?.querySelector('.ecosystem-nav');if(!platformNav){platformNav=document.createElement('nav');platformNav.className='ecosystem-nav';platformNav.setAttribute('aria-label','GetADHD.care platforms');for(const [label,url,route] of [['Roadmap','https://roadmap.getadhd.care/','navigate'],['The Station','https://station.getadhd.care/','connect'],['Routines',root.href,'do']]){const a=document.createElement('a');a.href=url;if(route==='do')a.setAttribute('aria-current','page');else{a.target='_blank';a.rel='noopener noreferrer';}const dot=document.createElement('span');dot.className='route-dot route-'+route;dot.setAttribute('aria-hidden','true');a.append(dot,document.createTextNode(label));platformNav.append(a);}}header.append(platformNav);if(existing)existing.remove();const allTools=document.createElement('a');allTools.className='workspace-all-tools';allTools.href=root.href;allTools.textContent='All tools';header.append(allTools);}
   import(new URL('js/learning.js',root).href);
   import(new URL('js/visitor-nav.js',root).href);
   import(new URL('notifications/app.js',root).href);
