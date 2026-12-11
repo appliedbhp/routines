@@ -23,3 +23,8 @@ main{padding:24px}#trailer video{width:100%;max-width:900px;border-radius:16px;b
 #leaders li[data-rank="1"]{background:linear-gradient(110deg,#fff8df,#fff);border-color:#e8ca73}#leaders li[data-rank="2"]{background:linear-gradient(110deg,#edf1f6,#fff);border-color:#c2ccd8}#leaders li[data-rank="3"]{background:linear-gradient(110deg,#f9ebdf,#fff);border-color:#d6ab88}
 .leader-details{margin:20px 0;font-size:13px;line-height:1.6;color:#526177}.leader-details summary{cursor:pointer}#leaderboard>small{display:block;font-size:11px;line-height:1.6;color:#526177}
 @media(max-width:480px){.leader-heading{align-items:flex-start;flex-wrap:wrap}#leaders li{grid-template-columns:24px 44px 1fr auto;gap:9px;padding:12px 10px}#leaders img,#leaders .avatar-missing{width:44px;height:44px}#leaders .leader-points{font-size:17px}.leader-level{font-size:13px}}
+#gameLoading{padding:24px;text-align:center;color:#eaf5ff;background:#111d33}
+#exitGameScreen{display:none}
+#gameScreen.expanded,#gameScreen:fullscreen{position:fixed;inset:0;z-index:10000;width:100%;height:100dvh;background:#111d33;display:flex;flex-direction:column;padding:0}
+#gameScreen.expanded #game,#gameScreen:fullscreen #game{flex:1;min-height:0;width:100%;height:0;margin:0;border:0;border-radius:0}
+#gameScreen.expanded #exitGameScreen,#gameScreen:fullscreen #exitGameScreen{display:block;flex:none;align-self:flex-end;margin:6px 12px;padding:6px 14px;min-height:40px}
