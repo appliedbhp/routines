@@ -29,7 +29,16 @@ test('rotating platforms complete a half turn and drop riders without horizontal
  c.tick=90;c.updatePlatforms();assert.equal(p.disabled,false);assert.equal(p.flipStart,undefined);
 });
 test('embedded game script parses',()=>{const script=html.split('<script>').at(-1).split('</script>')[0].replace('__SIDEQUEST_PAID__','true');assert.doesNotThrow(()=>new vm.Script(script));});
-test('bubble blocks side-quest capture',()=>{
- const c={player:{steady:120},rocket:{active:true,ride:0},px:()=>200,say(){}};vm.createContext(c);
- vm.runInContext(html.slice(html.indexOf('function beginRide(){'),html.indexOf('function updatePlatforms(){')),c);c.beginRide();assert.equal(c.rocket.ride,0);assert.equal(c.rocket.active,false);assert.equal(c.rocket.rest,90);
+function rocketScene(power){
+ const c={player:{steady:120,power},rocket:{x:140,y:100,active:true,ride:0,rest:0,pullScale:1},px:()=>100,py:()=>100,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),sound(){},say(){},currentLevel:()=>({pull:2})};vm.createContext(c);
+ vm.runInContext(html.slice(html.indexOf('function bubbleRadius(){'),html.indexOf('function updatePlatforms(){')),c);return c;
+}
+test('higher power grows the bubble and increases rocket rebound strength',()=>{
+ const low=rocketScene(20),high=rocketScene(100);assert.ok(high.bubbleRadius()>low.bubbleRadius());low.updateRocket();high.updateRocket();assert.ok(high.rocket.bounceVx>low.rocket.bounceVx);assert.equal(high.rocket.active,true);assert.equal(high.rocket.rest,0);assert.equal(high.rocket.ride,0);
+ const start=high.rocket.x;high.updateRocket();assert.ok(high.rocket.x>start);
+ for(let i=0;i<40;i++)high.updateRocket();const away=high.rocket.x;high.updateRocket();assert.ok(high.rocket.x<away);assert.equal(high.rocket.active,true);
+});
+test('bubble intercepts rocket outside player collision and handles overlapping centers',()=>{
+ const c=rocketScene(100);c.rocket.x=180;c.updateRocket();assert.equal(c.rocket.bounceTicks,40);assert.equal(c.rocket.ride,0);
+ c.rocket.x=100;c.rocket.y=100;c.beginRide();assert.ok(Number.isFinite(c.rocket.x));assert.ok(c.rocket.x>100);assert.equal(c.rocket.active,true);
 });
