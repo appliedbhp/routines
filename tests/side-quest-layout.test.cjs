@@ -73,3 +73,13 @@ function hitScene(shield){
 }
 test('hazards pop a bubble once without teleporting or draining power',()=>{const c=hitScene(true);assert.equal(c.takeHazardHit('Saw'),'shield');assert.equal(c.player.steady,0);assert.equal(c.player.popTime,30);assert.equal(c.player.x,900);assert.equal(c.player.power,65);assert.equal(c.takeHazardHit('Saw'),false);assert.equal(c.player.x,900);});
 test('unshielded hits restore checkpoint position and clear movement effects',()=>{const c=hitScene(false);assert.equal(c.takeHazardHit('Rock'),'checkpoint');assert.equal(c.player.x,546);assert.equal(c.player.vx,0);assert.equal(c.player.vy,0);assert.equal(c.player.support,null);assert.equal(c.player.quick,0);assert.equal(c.player.power,65);assert.equal(c.player.hitUntil,190);});
+test('later levels can draw distinct combined scenarios while earlier levels stay single',()=>{
+ const c={demoMode:null,level:3,Math:Object.create(Math)};c.Math.random=()=>0;vm.createContext(c);vm.runInContext(html.slice(html.indexOf('const scenarios=['),html.indexOf('function showScenario()')),c);
+ c.selectScenario();assert.equal(vm.runInContext('activeScenario.additional.length',c),0);
+ c.level=4;c.selectScenario();assert.equal(vm.runInContext('activeScenario.additional.length',c),1);assert.equal(vm.runInContext("hasScenario('meds')&&hasScenario('sleep')",c),true);assert.equal(vm.runInContext('activeScenario.id!==activeScenario.additional[0].id',c),true);
+ const pair=vm.runInContext('activeScenario',c);c.selectScenario();assert.equal(vm.runInContext('activeScenario',c),pair);
+ c.level=5;c.Math.random=()=>.9;c.selectScenario();assert.equal(vm.runInContext('activeScenario.additional.length',c),0);
+});
+test('combined medication and texting cards stack their pickup areas',()=>{
+ const c={hasScenario:id=>id==='meds'||id==='texts'};vm.createContext(c);vm.runInContext(html.slice(html.indexOf('function pickupRadius'),html.indexOf('function buildCourse()')),c);assert.equal(c.pickupRadius({type:'treat',variant:1}),59);assert.equal(c.pickupRadius({type:'treat',variant:0}),44);
+});
