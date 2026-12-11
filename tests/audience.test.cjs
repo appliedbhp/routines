@@ -1,9 +1,9 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const audience=require('../js/audience.js');
 test('age profiles contain exactly the requested tool sets',()=>{
- assert.deepEqual(audience.profiles.young.tools,['notebook-studio','my-home','routine','chore-chart','task-strip','now-next-later','first-then','choice-board','token-board']);
- assert.deepEqual(audience.profiles.child.tools,['notebook-studio','my-home','routine','chore-chart','task-strip','now-next-later','choice-board','token-board','self-monitor','homework-planner','side-quest']);
- assert.deepEqual(audience.profiles.teen.tools,['notebook-studio','my-home','routine','homework-planner','self-monitor','yearly-planner','quarterly-planner','monthly-planner','weekly-planner','daily-planner','meal-planner','committed-action-tracker','side-quest','values-blaster','my-character','maintenance','touchpoints']);
+ assert.deepEqual(audience.profiles.young.tools,['notebook-studio','my-home','routine','chore-chart','task-strip','now-next-later','first-then','choice-board','token-board','robot-rescue']);
+ assert.deepEqual(audience.profiles.child.tools,['notebook-studio','my-home','routine','chore-chart','task-strip','now-next-later','choice-board','token-board','self-monitor','homework-planner','robot-rescue','side-quest']);
+ assert.deepEqual(audience.profiles.teen.tools,['notebook-studio','my-home','routine','homework-planner','self-monitor','yearly-planner','quarterly-planner','monthly-planner','weekly-planner','daily-planner','meal-planner','committed-action-tracker','robot-rescue','side-quest','values-blaster','my-character','maintenance','touchpoints']);
  assert.deepEqual(audience.profiles.adult.tools,['notebook-studio','my-home','implementation-intentions',...audience.profiles.teen.tools.filter(tool=>!['routine','my-home','notebook-studio'].includes(tool))]);
  assert.equal(audience.allows('child','first-then'),false);assert.equal(audience.allows('all','future-tool'),true);
 });
