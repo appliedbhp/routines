@@ -206,3 +206,10 @@ body[data-theme=classroom]{--accent:#245ac4;--reward:#db453a}body[data-theme=aut
 @media(max-width:600px){#sessionView #tokens{--point-icon-size:24px}}
 
 .two-device-upgrade{max-width:520px;width:calc(100% - 48px);padding:28px;border:1px solid var(--ui-border,#dbe3ee);border-radius:20px;background:var(--ui-surface,#fff);color:var(--ui-ink,#243247)}.two-device-upgrade::backdrop{background:#15223c77;backdrop-filter:blur(7px)}.two-device-upgrade h2{margin:0 0 16px}.two-device-upgrade p{line-height:1.6}.upgrade-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;align-items:center}.upgrade-actions a,.upgrade-actions button{padding:12px;border-radius:10px}.upgrade-actions a:first-child{background:var(--brand,#2459d3);color:#fff;text-decoration:none}
+
+#twoDeviceHowItWorks{align-self:flex-start;min-height:40px;margin-bottom:12px}
+#twoDeviceHowItWorks[hidden]{display:none}
+.two-device-demo{display:block;width:100%;aspect-ratio:16/9;background:#021b49;border-radius:12px}
+.two-device-upgrade details{margin-top:12px}
+.two-device-upgrade summary{cursor:pointer}
+.two-device-upgrade h3{margin:20px 0 0}
