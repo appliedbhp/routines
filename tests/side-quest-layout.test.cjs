@@ -14,7 +14,7 @@ test('scorecard displays one question and preserves answers when navigating',()=
  c.showQuestion(0);assert.equal(fields[0].inputs[0].checked,true);assert.equal(fields.filter(f=>!f.group.hidden).length,1);
 });
 test('quick pickups pop shields, delay depletion, and steady pickups restore control',()=>{
- const c={player:{power:50,steady:500,quick:0,crash:0,ice:0},rocket:{pullScale:1,ride:0},supplies:{treat:{boost:24},fruit:{boost:28},task:{boost:28}},score:0,sound(){},say(){},endRide(){c.rocket.ride=0},currentLevel:()=>({drain:.02})};vm.createContext(c);
+ const c={hasScenario:()=>false,player:{power:50,steady:500,quick:0,crash:0,ice:0},rocket:{pullScale:1,ride:0},supplies:{treat:{boost:24},fruit:{boost:28},task:{boost:28}},score:0,sound(){},say(){},endRide(){c.rocket.ride=0},currentLevel:()=>({drain:.02})};vm.createContext(c);
  vm.runInContext(html.slice(html.indexOf('function collect(item)'),html.indexOf('function updatePowerMeter')),c);
  c.collect({type:'treat',variant:0});assert.equal(c.player.steady,0);assert.equal(c.player.popTime,30);assert.equal(c.player.power,74);assert.equal(c.player.slipTime,420);
  for(let i=0;i<60;i++)c.updatePowerEffects();assert.equal(c.player.quick,24);assert.ok(c.player.power>72);
@@ -30,7 +30,7 @@ test('rotating platforms complete a half turn and drop riders without horizontal
 });
 test('embedded game script parses',()=>{const script=html.split('<script>').at(-1).split('</script>')[0].replace('__SIDEQUEST_PAID__','true');assert.doesNotThrow(()=>new vm.Script(script));});
 function rocketScene(power){
- const c={player:{steady:120,power},rocket:{x:140,y:100,active:true,ride:0,rest:0,pullScale:1},px:()=>100,py:()=>100,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),sound(){},say(){},currentLevel:()=>({pull:2})};vm.createContext(c);
+ const c={hasScenario:()=>false,player:{steady:120,power},rocket:{x:140,y:100,active:true,ride:0,rest:0,pullScale:1},px:()=>100,py:()=>100,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),sound(){},say(){},currentLevel:()=>({pull:2})};vm.createContext(c);
  vm.runInContext(html.slice(html.indexOf('function bubbleRadius(){'),html.indexOf('function updatePlatforms(){')),c);return c;
 }
 test('higher power grows the bubble and increases rocket rebound strength',()=>{
@@ -41,4 +41,19 @@ test('higher power grows the bubble and increases rocket rebound strength',()=>{
 test('bubble intercepts rocket outside player collision and handles overlapping centers',()=>{
  const c=rocketScene(100);c.rocket.x=180;c.updateRocket();assert.equal(c.rocket.bounceTicks,40);assert.equal(c.rocket.ride,0);
  c.rocket.x=100;c.rocket.y=100;c.beginRide();assert.ok(Number.isFinite(c.rocket.x));assert.ok(c.rocket.x>100);assert.equal(c.rocket.active,true);
+});
+test('scenarios begin at level two, persist on retry, and clear for demo or level one',()=>{
+ const c={demoMode:null,level:0};vm.createContext(c);vm.runInContext(html.slice(html.indexOf('const scenarios=['),html.indexOf('function showScenario()')),c);
+ c.selectScenario();assert.equal(vm.runInContext('activeScenario',c),null);c.level=1;c.selectScenario();const first=vm.runInContext('activeScenario',c);assert.ok(first.id);c.selectScenario();assert.equal(vm.runInContext('activeScenario',c),first);
+ c.level=2;c.selectScenario();assert.notEqual(vm.runInContext('activeScenario',c),first);c.demoMode='tour';c.selectScenario();assert.equal(vm.runInContext('activeScenario',c),null);
+});
+test('help increases boosts and shrinks an existing bubble rather than popping it',()=>{
+ const c={hasScenario:id=>id==='help',player:{power:10,steady:500,bubbleScale:1,quick:0,crash:0},rocket:{ride:0},supplies:{fruit:{boost:28},treat:{boost:24}},sound(){},say(){},score:0};vm.createContext(c);vm.runInContext(html.slice(html.indexOf('function collect(item)'),html.indexOf('function updatePowerEffects')),c);
+ c.collect({type:'fruit'});assert.equal(c.player.power,52);c.collect({type:'treat',variant:1});assert.equal(c.player.steady,720);assert.equal(c.player.bubbleScale,.75);assert.notEqual(c.player.popTime,30);
+});
+test('larger collection areas apply only to the intended scenario pickups',()=>{
+ const c={hasScenario:id=>id==='texts'};vm.createContext(c);vm.runInContext(html.slice(html.indexOf('function pickupRadius'),html.indexOf('function updateBuddy')),c);assert.equal(c.pickupRadius({type:'treat',variant:1}),48);assert.equal(c.pickupRadius({type:'treat',variant:0}),33);c.hasScenario=id=>id==='meds';assert.equal(c.pickupRadius({type:'treat',variant:0}),44);assert.equal(c.pickupRadius({type:'fruit'}),26);
+});
+test('additional rockets bounce independently without removing the primary rocket',()=>{
+ const c=rocketScene(100),other={x:160,y:100,active:true,pullScale:1};const mainX=c.rocket.x;c.updateRocket(other);assert.equal(other.active,true);assert.equal(other.bounceTicks,40);assert.equal(c.rocket.x,mainX);
 });
