@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const html=JSON.parse(fs.readFileSync('cloud/side-quest/game.ts','utf8').replace(/^export default /,'').trim().replace(/;$/,''));
 const fn=html.slice(html.indexOf('function showLesson('),html.indexOf('function resumePlay('));
-function scene(state){let cleared=0,focused=0;const elements={};const element=()=>({dataset:{},replaceChildren(){},append(){},focus(){focused++;}});const context={state,clearControls(){cleared++;},resumePlay(){},assets:{},lesson:element(),nextButton:element(),skipButton:element(),canvas:element(),document:{getElementById:id=>elements[id]??=element(),createElement:element}};vm.createContext(context);vm.runInContext(fn,context);return {context,counts:()=>({cleared,focused})};}
+function scene(state){let cleared=0,focused=0;const elements={};const element=()=>({dataset:{},classList:{add(){},remove(){}},replaceChildren(){},append(){},focus(){focused++;}});const context={state,clearControls(){cleared++;},resumePlay(){},assets:{},lesson:element(),nextButton:element(),skipButton:element(),canvas:element(),document:{getElementById:id=>elements[id]??=element(),createElement:element}};vm.createContext(context);vm.runInContext(fn,context);return {context,counts:()=>({cleared,focused})};}
 test('encounter tips keep play active without clearing held controls or stealing focus',()=>{const {context:c,counts}=scene('lesson');c.showLesson('Encounter',['Tip','Keep playing',[]],'Keep going',()=>{});assert.equal(c.state,'play');assert.deepEqual(counts(),{cleared:0,focused:0});assert.equal(c.lesson.hidden,false);assert.equal(c.nextButton.textContent,'Got it');c.nextButton.onclick();assert.equal(c.lesson.hidden,true);assert.equal(c.state,'play');});
 test('intro still waits for player confirmation',()=>{const {context:c,counts}=scene('intro');c.showLesson('Intro',['Tip','Read first',[]],'Next',()=>{},true);assert.equal(c.state,'intro');assert.equal(c.nextButton.textContent,'Next');assert.deepEqual(counts(),{cleared:1,focused:1});});
 test('scorecard displays one question and preserves answers when navigating',()=>{
@@ -52,8 +52,13 @@ test('help increases boosts and shrinks an existing bubble rather than popping i
  c.collect({type:'fruit'});assert.equal(c.player.power,52);c.collect({type:'treat',variant:1});assert.equal(c.player.steady,720);assert.equal(c.player.bubbleScale,.75);assert.notEqual(c.player.popTime,30);
 });
 test('larger collection areas apply only to the intended scenario pickups',()=>{
- const c={hasScenario:id=>id==='texts'};vm.createContext(c);vm.runInContext(html.slice(html.indexOf('function pickupRadius'),html.indexOf('function updateBuddy')),c);assert.equal(c.pickupRadius({type:'treat',variant:1}),48);assert.equal(c.pickupRadius({type:'treat',variant:0}),33);c.hasScenario=id=>id==='meds';assert.equal(c.pickupRadius({type:'treat',variant:0}),44);assert.equal(c.pickupRadius({type:'fruit'}),26);
+ const c={hasScenario:id=>id==='texts'};vm.createContext(c);vm.runInContext(html.slice(html.indexOf('function pickupRadius'),html.indexOf('function buildCourse()')),c);assert.equal(c.pickupRadius({type:'treat',variant:1}),48);assert.equal(c.pickupRadius({type:'treat',variant:0}),33);c.hasScenario=id=>id==='meds';assert.equal(c.pickupRadius({type:'treat',variant:0}),44);assert.equal(c.pickupRadius({type:'fruit'}),26);
 });
 test('additional rockets bounce independently without removing the primary rocket',()=>{
  const c=rocketScene(100),other={x:160,y:100,active:true,pullScale:1};const mainX=c.rocket.x;c.updateRocket(other);assert.equal(other.active,true);assert.equal(other.bounceTicks,40);assert.equal(c.rocket.x,mainX);
 });
+test('scenario deck conceals the card until clicked and starts only after confirmation',()=>{
+ let callback,shown,starts=0;const c={level:1,activeScenario:{title:'Accept help',text:'Your {helper} helps.',helper:'friend'},lesson:{dataset:{},classList:{add(){},remove(){}}},resumePlay(){starts++;},showLesson(k,data,label,next){shown={k,data,label};callback=next;}};vm.createContext(c);vm.runInContext(html.slice(html.indexOf('function showScenario()'),html.indexOf('function pickupRadius')),c);
+ c.showScenario();assert.equal(shown.label,'Draw a scenario');assert.equal(shown.data[0],'Draw your scenario');assert.equal(starts,0);callback();assert.equal(shown.data[0],'Accept help');assert.match(shown.data[1],/Your friend helps/);assert.equal(c.lesson.dataset.revealed,'true');assert.equal(starts,0);callback();assert.equal(starts,1);
+});
+test('body double scenario and model are removed',()=>{assert.doesNotMatch(html,/id:'buddy'|function updateBuddy|function drawBuddy|BODY DOUBLE/);});
