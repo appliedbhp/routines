@@ -30,7 +30,7 @@ test('rotating platforms complete a half turn and drop riders without horizontal
 });
 test('embedded game script parses',()=>{const script=html.split('<script>').at(-1).split('</script>')[0].replace('__SIDEQUEST_PAID__','true');assert.doesNotThrow(()=>new vm.Script(script));});
 function rocketScene(power){
- const c={hasScenario:()=>false,player:{steady:120,power},rocket:{x:140,y:100,active:true,ride:0,rest:0,pullScale:1},px:()=>100,py:()=>100,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),sound(){},say(){},currentLevel:()=>({pull:2})};vm.createContext(c);
+ const c={tick:100,hasScenario:()=>false,player:{steady:120,power,hitUntil:0},rocket:{x:140,y:100,active:true,ride:0,rest:0,pullScale:1},px:()=>100,py:()=>100,clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),sound(){},say(){},currentLevel:()=>({pull:2})};vm.createContext(c);
  vm.runInContext(html.slice(html.indexOf('function bubbleRadius(){'),html.indexOf('function updatePlatforms(){')),c);return c;
 }
 test('higher power grows the bubble and increases rocket rebound strength',()=>{
@@ -68,3 +68,8 @@ test('platform locks clockwise or counterclockwise flip based on landing side',(
   c.player.x=expected===1?110:180;c.tick=42;c.updatePlatforms();assert.equal(p.angle,expected*Math.PI);
  }
 });
+function hitScene(shield){
+ const c={tick:100,player:{x:900,y:200,power:65,steady:shield?200:0,hitUntil:0,vx:4,vy:-4},rocket:{ride:0},maze:null,checkpoint:546,finishX:2000,canvas:{width:800},camera:800,sound(){},say(){},clearControls(){},clamp:(v,a,b)=>Math.max(a,Math.min(b,v))};vm.createContext(c);vm.runInContext(html.slice(html.indexOf('function returnToCheckpoint()'),html.indexOf('function updateFan(')),c);return c;
+}
+test('hazards pop a bubble once without teleporting or draining power',()=>{const c=hitScene(true);assert.equal(c.takeHazardHit('Saw'),'shield');assert.equal(c.player.steady,0);assert.equal(c.player.popTime,30);assert.equal(c.player.x,900);assert.equal(c.player.power,65);assert.equal(c.takeHazardHit('Saw'),false);assert.equal(c.player.x,900);});
+test('unshielded hits restore checkpoint position and clear movement effects',()=>{const c=hitScene(false);assert.equal(c.takeHazardHit('Rock'),'checkpoint');assert.equal(c.player.x,546);assert.equal(c.player.vx,0);assert.equal(c.player.vy,0);assert.equal(c.player.support,null);assert.equal(c.player.quick,0);assert.equal(c.player.power,65);assert.equal(c.player.hitUntil,190);});
