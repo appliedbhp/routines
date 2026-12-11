@@ -23,9 +23,9 @@ test('quick pickups pop shields, delay depletion, and steady pickups restore con
  const before=c.player.power;for(let i=0;i<60;i++)c.updatePowerEffects();assert.ok(before-c.player.power<.5);
 });
 test('rotating platforms complete a half turn and drop riders without horizontal throw',()=>{
- const p={x:100,y:200,w:120,rotating:true,angle:0};const c={player:{support:p,x:140,vx:4,vy:0},platforms:[p],tick:0,say(){}};vm.createContext(c);
+ const p={x:100,y:200,w:120,rotating:true,angle:0};const c={player:{support:p,x:140,w:30,vx:4,vy:0},platforms:[p],tick:0,say(){}};vm.createContext(c);
  vm.runInContext(html.slice(html.indexOf('function updatePlatforms()'),html.indexOf('function dumpRider(')),c);
- c.updatePlatforms();for(c.tick=1;c.tick<=42;c.tick++)c.updatePlatforms();assert.equal(p.angle,Math.PI);assert.equal(c.player.x,140);assert.equal(c.player.vx,0);assert.equal(c.player.support,null);assert.equal(p.disabled,true);
+ c.updatePlatforms();for(c.tick=1;c.tick<=42;c.tick++)c.updatePlatforms();assert.equal(p.angle,-Math.PI);assert.equal(c.player.x,140);assert.equal(c.player.vx,0);assert.equal(c.player.support,null);assert.equal(p.disabled,true);
  c.tick=90;c.updatePlatforms();assert.equal(p.disabled,false);assert.equal(p.flipStart,undefined);
 });
 test('embedded game script parses',()=>{const script=html.split('<script>').at(-1).split('</script>')[0].replace('__SIDEQUEST_PAID__','true');assert.doesNotThrow(()=>new vm.Script(script));});
@@ -62,3 +62,9 @@ test('scenario deck conceals the card until clicked and starts only after confir
  c.showScenario();assert.equal(shown.label,'Draw a scenario');assert.equal(shown.data[0],'Draw your scenario');assert.equal(starts,0);callback();assert.equal(shown.data[0],'Accept help');assert.match(shown.data[1],/Your friend helps/);assert.equal(c.lesson.dataset.revealed,'true');assert.equal(starts,0);callback();assert.equal(starts,1);
 });
 test('body double scenario and model are removed',()=>{assert.doesNotMatch(html,/id:'buddy'|function updateBuddy|function drawBuddy|BODY DOUBLE/);});
+test('platform locks clockwise or counterclockwise flip based on landing side',()=>{
+ for(const [x,expected] of [[110,-1],[180,1],[145,1]]){
+  const p={x:100,y:200,w:120,rotating:true,angle:0};const c={player:{support:p,x,w:30,vx:0,vy:0},platforms:[p],tick:0,say(){}};vm.createContext(c);vm.runInContext(html.slice(html.indexOf('function updatePlatforms()'),html.indexOf('function dumpRider(')),c);c.updatePlatforms();assert.equal(p.flipDirection,expected);
+  c.player.x=expected===1?110:180;c.tick=42;c.updatePlatforms();assert.equal(p.angle,expected*Math.PI);
+ }
+});
