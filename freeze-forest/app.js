@@ -57,7 +57,7 @@
   text('pause',paused?'Resume':'Pause');
   $('pause').disabled=!playing||done;
   $('scene').dataset.phase=paused?'paused':phase;
-  $('scene').classList.toggle('finish',score>=t.target*.8);
+  $('scene').classList.toggle('finish',Forest.atCave(state));
   $('actions').hidden=done;
   $('replay').hidden=!done;
   $('keys').hidden=done;
@@ -89,7 +89,7 @@
    elapsed+=ms;
    if(playing&&state.phase!=='home'){
     const old=state.phase;
-    if(!reduced.matches&&state.score<state.trail.target*.8){
+    if(!reduced.matches&&!Forest.atCave(state)){
      distance=(distance+ms*({walk:.000085,run:.00019,freeze:0,idle:0})[state.action])%5;
     }
     tick(state,ms);

@@ -29,6 +29,11 @@
   s.score+=s.award;
   if(s.score>=s.trail.target)s.phase='home';
  }
+ function atCave(s){
+  if(s.phase==='home')return true;
+  // Wait for a fresh, potentially winning cue, not the preceding hold.
+  return s.trail.target-s.score<=3 && s.award===null && !s.mistakes;
+ }
  function tick(s,ms,random=Math.random){
   if(s.phase==='home')return;
   if(s.award===null)s.reaction+=ms;
@@ -48,6 +53,6 @@
   s.award=null;
 
  }
- const api={start,choose,tick,trails};
+ const api={start,choose,tick,trails,atCave};
  if(typeof module!=='undefined')module.exports=api;else root.Forest=api;
 })(globalThis);

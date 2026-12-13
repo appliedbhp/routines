@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {start,trails,tick,choose}=require('../freeze-forest/model.js');
+const {start,trails,tick,choose,atCave}=require('../freeze-forest/model.js');
 function begin(i=0){
  const s=start(i);
  choose(s,'walk');assert.equal(s.score,0);
@@ -41,3 +41,23 @@ trails.forEach((t,i)=>test(t.name+' requires the target even on slow runs',()=>{
   const score=s.score;choose(s,'walk');assert.equal(s.score,score);
  }
 }));
+test('cave waits for the final possible scoring cue on every trail',()=>{
+ trails.forEach((t,i)=>{
+  const s=begin(i);
+  s.score=t.target-6;
+  assert.equal(atCave(s),false);
+  choose(s,'run');
+  assert.equal(atCave(s),false);
+  tick(s,3000);
+  assert.equal(atCave(s),true);
+  choose(s,'walk');
+  assert.equal(atCave(s),false);
+  choose(s,'freeze');tick(s,1500);
+  assert.equal(atCave(s),false);
+  choose(s,s.phase);tick(s,3000);
+  assert.equal(atCave(s),true);
+  choose(s,s.phase);
+  assert.equal(s.phase,'home');
+  assert.equal(atCave(s),true);
+ });
+});

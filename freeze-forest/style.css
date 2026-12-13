@@ -55,7 +55,7 @@
 #game[tabindex="-1"]{outline:none}
 #cave{position:absolute;bottom:-1%;right:max(-23cqh,-12.88cqw);height:min(100cqh,56cqw);aspect-ratio:1;transform:translateX(100%) scaleX(-1);background:url(cave.png) center/contain no-repeat;
 clip-path:polygon(10% 20%,11% 17%,16% 14%,26% 11%,32% 11%,41% 17%,50% 16.5%,55% 21%,69% 24%,72% 29%,72% 34%,77% 38%,79% 47%,83% 51%,85% 65%,89% 69%,92% 79%,93% 80%,86% 86%,75% 86%,65% 90%,34% 89%,18% 87%,8% 82%,10% 72%,8% 68%,8% 62%,10% 57%,8% 50%,9% 41%,10% 39%,8.5% 28%,11% 24%)}
-#scene.finish #cave{transform:translateX(0) scaleX(-1);transition:transform .85s ease-out}
+#scene.finish #cave{transform:translateX(0) scaleX(-1);transition:transform .42s ease-out}
 #scene.finish #cue{left:27%;font-size:clamp(16px,min(8cqh,5cqw),38px)}
 @media(prefers-reduced-motion:reduce){#scene.finish #cave{transition:none}}
 @media(max-width:540px){#actions kbd{display:none}#actions button{font-size:16px}}
