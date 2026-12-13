@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freeze Forest · Stop and Go Game | Routines</title>
+<meta name="description" content="Guide a fox through the forest in a free stop-and-go game. Practice noticing cues, pausing and starting again.">
+<link rel="canonical" href="https://routines.getadhd.care/freeze-forest/">
+<link rel="stylesheet" href="../supports/style.css"><link rel="stylesheet" href="../css/workspace.css"><link rel="stylesheet" href="../css/visual-system.css"><link rel="stylesheet" href="style.css">
+<script defer src="../js/workspace.js"></script><script defer src="model.js"></script><script defer src="app.js"></script></head>
+<body><main class="forest"><header><div><h1>Freeze Forest</h1>Help Fargo the fox get home.</div><button id="how">How to play</button></header>
+<section id="game" aria-label="Freeze Forest">
+<div class="bar"><select aria-label="Trail difficulty" id="trail"></select><button id="sound" aria-pressed="false">Sound off</button><button id="pause" disabled>Pause</button><button id="reset">Reset</button><button id="full">Full screen</button></div>
+<div id="scene" aria-hidden="true">
+<svg viewBox="0 0 1000 420" preserveAspectRatio="none" width="100%" height="100%">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#86badb"/><stop offset=".68" stop-color="#fff1dd"/></linearGradient>
+
+</defs>
+<path fill="url(#sky)" d="M0 0h1000v420H0z"/><circle cx="755" cy="104" r="58" fill="#fff6c7"/>
+<path fill="#a3bece" d="M0 226L165 74l160 140L470 119l160 115L838 93l162 107v200H0Z"/>
+<path fill="#fff4d7" d="M109 126l56-52 57 50-50-13-11 15-16-13zM788 127l50-34 53 35-45-7-13 13-14-14z"/>
+<path fill="#d6e7ef" d="M0 167Q345 260 625 184T1000 177V400H0Z"/>
+<path fill="#f1faff" d="M0 318Q320 346 560 326T1000 319V420H0Z"/>
+<path fill="#c1dbe7" d="M0 351Q340 338 630 351T1000 350V395Q560 380 0 397Z"/>
+<path fill="#e3f4ff" d="M0 420v-60l96 40 38-22 41 35 90-19 90 26h380l84-29 72 14 109-40v55Z"/>
+</svg>
+<div id="den"><i></i></div>
+<div id=fox></div>
+<div id="cue"></div>
+</div>
+<div id="track"><progress aria-label="Completed stops" id="progress" value="0" max="3"></progress><span id="count"></span></div>
+<div id="note" role="status" aria-live="polite"></div>
+<button id="move">Start trail</button>
+<p id="keys">Hold the button or spacebar to move. Let go to stop.</p>
+<dialog id="guide"><h2>Help Fargo get home</h2><p>▶ <b>Go</b> — Hold Move or the spacebar to move.</p><p>Ⅱ <b>Slow down</b> — Let go and get ready to be still.</p><p>■ <b>Freeze</b> — Stay still until the next Go. If you move, let go and try the pause again. You keep your progress.</p><p>Take at least a short step on each Go. Every move and pause lights up more of the trail.</p><form method="dialog"><button>Got it</button></form></dialog>
+</section></main><script type="module" src="../bugs/widget.js"></script></body></html>

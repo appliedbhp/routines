@@ -1,0 +1,141 @@
+(()=>{
+ const $=id=>document.getElementById(id);
+ const {start,tick,trails}=Forest, move=$('move'),trail=$('trail'),fox=$('fox');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ // Sprite windows in the supplied 2048px winter pine sheet.
+ function pine([x,y,w,h],left,height,bottom,front=false){
+  const el=document.createElement('i');
+  el.className='pine';
+  Object.assign(el.style,{
+   left:left+'%',bottom:bottom+'%',height:height+'%',aspectRatio:w+'/'+h,
+   backgroundSize:204800/w+'% '+204800/h+'%',
+   backgroundPosition:x*100/(2048-w)+'% '+y*100/(2048-h)+'%'
+  });
+  $(front?'cue':'den').before(el);
+ }
+ const far=[[256,1596,168,256],[896,1564,256,292],[1608,1548,200,308]];
+ const mid=[[192,884,292,456],[864,872,320,468],[1528,884,344,456]];
+ for(let i=0;i<15;i++)pine(far[i%3],i*7,21+i*7%12,29);
+ for(let i=0;i<9;i++)pine(mid[i%3],i*12+2,40+i*13%19,19);
+ pine([776,54,500,732],18,65,18);
+ pine([60,60,556,728],-3,94,-4,true);
+ pine([1452,72,500,708],104,85,-3,true);
+ const poses={};
+ for(const name of ['idle','walk','run','jump','crouch']){
+  poses[name]=new Image();
+  poses[name].src=name+'.png';
+ }
+ trails.forEach((t,i)=>trail.add(new Option(t.name+' · '+t.rounds+' stops',i)));
+ let state,playing=false,paused=false,held=false,audio,sound=false;
+ let last=0,elapsed=0,pose='',poseTime=0,phaseTime=0;
+ const labels={idle:'Watch for Go',ready:'Get ready',go:'▶ Go',slow:'Ⅱ Slow down',freeze:'■ Freeze',home:'★ Home!',paused:'Paused'};
+ function chime(phase){
+  if(!sound||!audio)return;
+  const tones={go:[523,784],slow:[440],freeze:[330,262],home:[523,659,784,1047]};
+  (tones[phase]||[]).forEach((f,i)=>{
+   const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.13;
+   o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.07,t+.018);
+   g.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.25);
+  });
+ }
+ function text(id,value){if($(id).textContent!==value)$(id).textContent=value}
+ function render(){
+  const {round,steps,trail:t}=state;
+  const phase=paused?'paused':playing?state.phase:'idle';
+  const notes={
+   idle:'Move on Go. Stay still on Freeze.',
+   ready:held?'Let go first. Wait for Go.':round?'Nice pause! Wait for Go.':'Watch for Go.',
+   go:state.early?'Let go, then hold Move again.':'Go! Hold Move to help Fargo along the trail.',
+   slow:'Slow down. Let go now.',
+   freeze:held?'Freeze! Let go to pause.':steps<250?'Stay still. Hold Move a little longer on the next Go.':'Freeze! Stay still until Go.',
+   home:'Fargo made it! You completed '+round+' stops. What helped you pause?',
+   paused:'Take a break. Your trail is waiting.'
+  };
+  text('cue',labels[phase]);text('note',notes[phase]);
+  text('move',phase==='idle'?'Start trail':phase==='home'?'Play again':paused?'Resume':'Hold to move');
+  text('pause',paused?'Resume':'Pause');
+  $('pause').disabled=!playing||state.phase==='home';
+  $('scene').dataset.phase=phase;
+  $('progress').max=t.rounds;$('progress').value=round;
+  text('count',round+' of '+t.rounds+' stops');
+ }
+ function draw(){
+  const {phase,round,steps,trail:t}=state;
+  const moving=playing&&!paused&&held&&!state.early&&phase==='go';
+  const next=phase==='home'&&elapsed-phaseTime<1150?'jump':phase==='freeze'?'crouch':moving?(steps<550?'walk':'run'):'idle';
+  if(next!==pose){
+   pose=next;poseTime=elapsed;fox.style.backgroundImage='url("'+poses[pose].src+'")';
+  }
+  const age=elapsed-poseTime;
+  let frame=Math.floor(age/({idle:115,walk:58,run:85,crouch:42,jump:46}[pose]));
+  frame=pose==='jump'||pose==='crouch'?Math.min(24,frame):frame%25;
+  if(reduced.matches)frame=pose==='crouch'?12:0;
+  fox.style.backgroundPosition=(frame%5)*25+'% '+Math.floor(frame/5)*25+'%';
+  const part=reduced.matches?0:Math.min(.94,steps/t.go);
+  fox.style.left=(14+73*(round+part)/t.rounds)+'%';
+ }
+ function loop(now){
+  const ms=Math.max(0,Math.min(now-last,100));last=now;
+  if(!paused){
+   elapsed+=ms;
+   if(playing&&state.phase!=='home'){
+    const old=state.phase;
+    tick(state,ms,held);
+    if(old!==state.phase){phaseTime=elapsed;chime(state.phase);render()}
+   }
+   draw();
+  }
+  requestAnimationFrame(loop);
+ }
+ function reset(begin=false){
+  state=start(+trail.value);playing=begin;held=paused=false;pose='';
+  $('scene').dataset.trail=trail.value;
+  render();draw();
+ }
+ function pause(value){
+  if(!playing||state.phase==='home')return;
+  paused=value;state.early=false;held=false;render();
+  if(!paused)move.focus({preventScroll:true});
+ }
+ function press(){
+  if(!playing||state.phase==='home')reset(true);
+  else if(paused)pause(false);
+  else {held=true;render()}
+ }
+ function release(){if(held){held=false;state.early=false;render()}}
+ move.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  move.focus({preventScroll:true});move.setPointerCapture(e.pointerId);press();
+ };
+ move.onpointerup=move.onpointercancel=move.onlostpointercapture=release;
+ move.oncontextmenu=e=>e.preventDefault();
+ move.onclick=e=>{if(e.detail===0&&!held){press();setTimeout(release,400)}};
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('game').classList.contains('expanded'))expand(false);
+  if(!['Space','Enter'].includes(e.code)||$('guide').open)return;
+  if(e.target!==move&&(e.code!=='Space'||e.target!==document.body))return;
+  e.preventDefault();if(!e.repeat)press();
+ });
+ document.addEventListener('keyup',e=>{if(['Space','Enter'].includes(e.code))release()});
+ window.addEventListener('blur',()=>pause(true));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
+ $('pause').onclick=()=>pause(!paused);
+ $('reset').onclick=trail.onchange=()=>reset();
+ $('how').onclick=()=>{pause(true);$('guide').showModal()};
+ $('sound').onclick=()=>{
+  sound=!sound;
+  if(sound){audio??=new AudioContext();audio.resume();chime('go')}
+  $('sound').setAttribute('aria-pressed',String(sound));text('sound',sound?'Sound on':'Sound off');
+  move.focus({preventScroll:true});
+ };
+ function expand(on){
+  const game=$('game');
+  game.classList.toggle('expanded',on);text('full',on?'Exit full screen':'Full screen');
+  if(on)game.requestFullscreen?.().catch(()=>{});
+  else if(document.fullscreenElement===game)document.exitFullscreen();
+  move.focus({preventScroll:true});
+ }
+ $('full').onclick=()=>expand(!$('game').classList.contains('expanded'));
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)expand(false)});
+ reset();requestAnimationFrame(loop);
+})();
