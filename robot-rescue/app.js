@@ -52,8 +52,13 @@ function reset(messageText='Robot reset. Your route is still here to use or chan
 function load(index){stop();selected=index;plan=[];reset(missions[index].tip);$('mission').value=String(index);save();}
 function render(){const m=missions[selected];$('missionName').textContent=m.name;$('missionTip').textContent=m.tip;$('progress').textContent=completed.length+' of '+missions.length+' missions rescued';
  const board=$('board');board.replaceChildren();board.style.gridTemplateColumns=`repeat(${m.size[0]},minmax(0,1fr))`;
+ const obstacle=document.createElement('span');
+ obstacle.className='obstacle';
+ obstacle.dataset.type=m.obstacle;
+ obstacle.setAttribute('aria-hidden','true');
+ $('obstacleLegend').replaceChildren(obstacle,' '+m.obstacle[0].toUpperCase()+m.obstacle.slice(1));
  const positions=[];for(let y=0;y<m.size[1];y++)for(let x=0;x<m.size[0];x++){const at=[x,y],cell=document.createElement('div'),wall=m.walls.some(w=>same(w,at)),g=m.goals.findIndex(g=>same(g.at,at)),here=same(state.at,at);cell.className='tile'+(wall?' wall':'')+(g>=0?(g<state.done?' done':' goal'):'');
- if(wall){cell.textContent='🪨';positions.push(`rock at column ${x+1}, row ${y+1}`);}if(g>=0){if(g>=state.done&&m.goals[g].icon==='🐣')cell.append(chick());else if(m.goals[g].icon==='🏠'){
+ if(wall){cell.append(obstacle.cloneNode());positions.push(`${m.obstacle} at column ${x+1}, row ${y+1}`);}if(g>=0){if(g>=state.done&&m.goals[g].icon==='🐣')cell.append(chick());else if(m.goals[g].icon==='🏠'){
  const barn=document.createElement('span');
  barn.className='barn'+(g===state.done?' open':g<state.done?' delivered':'');
  cell.append(barn);

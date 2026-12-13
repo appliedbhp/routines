@@ -43,3 +43,21 @@
 }
 @keyframes doors-open{from{background-position:0 13%}to{background-position:100% 13%}}
 @keyframes doors-close{from{background-position:0 86%}to{background-position:100% 86%}}
+
+/* 620px windows around the irregularly spaced art on the 2048px sheet. */
+.tile.wall{background:#e0e5df;border-color:#a4b2a7}
+.obstacle{
+ display:inline-block;width:94%;aspect-ratio:1;
+ background:url("obstacles.jpeg") no-repeat var(--x) var(--y) / 330.32258% 330.32258%;
+ mix-blend-mode:multiply;
+}
+.map-legend .obstacle{width:1.65em;vertical-align:-.4em}
+.obstacle[data-type="rock"]{--x:6.58%;--y:11.2%}
+.obstacle[data-type="mountain"]{--x:50%;--y:10.78%}
+.obstacle[data-type="tree"]{--x:94%;--y:7.21%}
+.obstacle[data-type="volcano"]{--x:5.88%;--y:52.24%}
+.obstacle[data-type="fence"]{--x:50.84%;--y:55.11%}
+.obstacle[data-type="thorn bush"]{--x:94.19%;--y:55.53%}
+.obstacle[data-type="fallen log"]{--x:5.88%;--y:97.34%}
+.obstacle[data-type="cactus"]{--x:50%;--y:95.1%}
+.obstacle[data-type="barricade"]{--x:94.54%;--y:96.78%}
