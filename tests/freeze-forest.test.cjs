@@ -50,9 +50,9 @@ test('cave waits for the final possible scoring cue on every trail',()=>{
   assert.equal(atCave(s),false);
   tick(s,3000);
   assert.equal(atCave(s),true);
-  choose(s,'walk');
+  choose(s,s.phase==='walk'?'freeze':'walk');
   assert.equal(atCave(s),false);
-  choose(s,'freeze');tick(s,1500);
+  choose(s,s.phase);tick(s,3000);
   assert.equal(atCave(s),false);
   choose(s,s.phase);tick(s,3000);
   assert.equal(atCave(s),true);

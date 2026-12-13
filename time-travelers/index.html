@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Time Travelers · Routines Arcade</title>
+<meta name="description" content="Guess how long a mission will take, then try it and compare your estimate with the clock.">
+<link rel="canonical" href="https://routines.getadhd.care/time-travelers/">
+<link rel="stylesheet" href="../supports/style.css"><link rel="stylesheet" href="../css/workspace.css"><link rel="stylesheet" href="../css/visual-system.css"><link rel="stylesheet" href="../css/arcade.css">
+<script defer src="../js/workspace.js"></script><script defer src="../js/arcade-model.js"></script><script defer src="../js/arcade-controls.js"></script><script defer src="app.js"></script></head>
+<body><main class="arcade"><header><h1>Time Travelers</h1><button id="how">How to play</button></header>
+ <section id="play" class="orbit" aria-label="Time Travelers">
+ <div class="controls"><select id="mode" aria-label="Choose a mission"><option>Star path · 6 stars</option><option>Orbit · 12 stars</option><option>Pack a school bag</option><option>Tidy a desk</option></select>
+ <button id="reset">Reset</button><button id="full">Full screen</button></div>
+ <div id="stage"></div><div id="feedback" role="status"></div><div id="choices"></div>
+ <dialog id="guide"><h2>Time Travelers</h2><p>Pick a mission and guess how many seconds you need. Launch starts a hidden stopwatch. Complete the mission to see your time. Every finish earns a star. Close estimates earn up to three. Try again using what you learned.</p><form method="dialog"><button>Got it</button></form></dialog>
+ </section></main><script type="module" src="../bugs/widget.js"></script></body></html>

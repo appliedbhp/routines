@@ -1,0 +1,43 @@
+.arcade{max-width:990px;margin:auto;padding:clamp(10px,3vw,28px)}
+.arcade header,.arcade .controls,.arcade #choices,.arcade .estimate{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.arcade header{justify-content:space-between;margin-bottom:16px}
+.arcade h1,.arcade h2{margin:0}
+.arcade button,.arcade select,.arcade input{min-height:46px;font:inherit;font-weight:700;border-radius:12px;padding:9px 14px;color:#183449;background:white;border:1px solid #a9bbca;touch-action:manipulation;cursor:pointer}
+.arcade :focus-visible{outline:4px solid #fa862d;outline-offset:3px}
+.arcade button:hover{box-shadow:0 3px 0 #14324d44;transform:translateY(-2px)}
+.arcade #play{background:#fffaf1;border-radius:22px;padding:clamp(10px,2vw,22px);border:1px solid #cfdbe2;text-align:center;color:#193451;display:flex;flex-direction:column;gap:15px}
+.arcade #play.wide{position:fixed;inset:0;z-index:2147483646;overflow:auto;border-radius:0}
+.arcade .controls select{margin-right:auto;max-width:100%}
+.arcade #stage{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;min-height:clamp(255px,40vh,440px);border-radius:16px;padding:16px 6px;isolation:isolate;position:relative;overflow:hidden}
+.arcade .wide #stage{flex:1}
+.arcade #feedback{font-weight:700;min-height:1.5em}
+.arcade dialog{max-width:min(92vw,420px);border:0;border-radius:20px;padding:24px;text-align:left;line-height:1.6;color:#183449}
+.arcade dialog::backdrop{background:#0b2347aa;backdrop-filter:blur(5px)}
+.train #stage{background:radial-gradient(circle at 83% 25%,#fff7c5 0 6%,transparent 6.3%),linear-gradient(#8cd8ed,#ffe8c8 80%)}
+.train #stage:before,.train #stage:after{content:"";position:absolute;inset:0;z-index:-1}
+.train #stage:before{background:radial-gradient(ellipse at 12% 120%,#3b8877 0 40%,transparent 40.4%),radial-gradient(ellipse at 88% 109%,#79ad72 0 43%,transparent 43.4%),radial-gradient(ellipse at 0 100%,#9bc5ab 0 51%,transparent 51.4%)}
+.train #stage:after{top:auto;height:15%;border-block:7px solid #435569;background:repeating-linear-gradient(90deg,#7e563c 0 20px,#ad805b 20px 26px,#b5c8c2 26px 52px)}
+.train .sign{background:#163447;border:4px solid white;color:white;padding:.3em .8em;border-radius:14px;font-weight:900;font-size:clamp(18px,3vw,32px);box-shadow:0 5px #18384a44}
+.train .parcel{display:grid;justify-items:center;align-content:center;gap:6px;height:134px;width:155px;background:linear-gradient(90deg,transparent 38%,#fce0af 38% 62%,transparent 62%),#efb574;border:4px solid #784422;border-radius:10px;box-shadow:inset 0 10px #ffce90,0 8px #854c2b;font-size:18px}
+.train .c0{--paint:#c33342}.train .c1{--paint:#235ec1}.train .c2{--paint:#edac0b}
+.train .stamp{display:block;width:54px;aspect-ratio:1;background:var(--paint)}
+.train .s0{border-radius:50%}.train .s1{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.train .car{flex:1;position:relative;padding:10px 2px;display:grid;justify-items:center;gap:8px;border:4px solid var(--paint);border-bottom-width:12px;margin-bottom:15px;font-size:clamp(13px,1.7vw,18px)}
+.train .car:after,.train .car:before{content:"";position:absolute;bottom:-25px;width:24px;height:24px;border:7px solid #23394e;background:#acc2ce;border-radius:50%;left:12%}
+.train .car:after{left:auto;right:12%}
+.arcade .orbit #stage{color:#fff;background:radial-gradient(circle at 15px 11px,#fff9 1px,transparent 1.6px) 0 0/63px 71px,radial-gradient(circle at 12px 22px,#f5db9466 1px,transparent 2px) 0 0/91px 53px,linear-gradient(140deg,#172349,#412868 65%,#754682)}
+.orbit #stage h2{color:white;font-size:clamp(21px,4vw,34px)}
+.orbit #stage:before,.orbit .planet{content:"";width:140px;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(155deg,#f88a6e 0 20px,#ef7060 20px 28px,#ffb776 28px 50px);box-shadow:inset -28px -15px #6b245957}
+.orbit #stage:before{position:absolute;bottom:-74px;left:-55px;z-index:-1}
+.orbit .estimate input{width:100px;text-align:center;font-size:24px}
+.orbit .stars{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(95%,440px)}
+.orbit .stars:has(button:last-child:nth-child(6)){grid-template-columns:repeat(3,1fr)}
+.orbit .stars button{padding:0;background:#ffdc70;border-radius:50%;width:min(13vw,66px);aspect-ratio:1;justify-self:center;font-size:21px;border:3px solid #fff0ac;box-shadow:0 0 15px #ffc74555}
+.orbit .stars button:disabled{opacity:.25}
+.orbit .rating{color:#ffdc70;font-size:54px}
+.arcade #choices button:not(.car){background:#214364;color:white;min-width:145px}
+@media(max-width:540px){.arcade .controls select{width:100%}.arcade .controls button{flex:1}.arcade #choices{gap:5px}.arcade .car b{max-width:74px}.arcade #feedback{min-height:2.7em}}
+@media(max-height:500px){.arcade #play{gap:6px;padding:6px}.arcade #stage{min-height:150px;gap:6px}.train .parcel{height:80px}.train .stamp{width:32px}.orbit .stars{gap:4px}.orbit .stars button{width:44px;min-height:44px}.arcade .car{padding:3px}}
+.orbit .stars button{border:0;border-radius:0;clip-path:polygon(50% 0,65% 27%,99% 35%,76% 60%,81% 96%,50% 81%,19% 96%,24% 60%,1% 35%,35% 27%);font-size:clamp(15px,3vw,19px);padding-top:3px}
+.orbit .stars button:focus-visible{background:white}
+.orbit .stars button:disabled{opacity:.35}

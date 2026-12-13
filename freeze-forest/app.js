@@ -60,6 +60,7 @@
   $('scene').classList.toggle('finish',Forest.atCave(state));
   $('actions').hidden=done;
   $('replay').hidden=!done;
+  $('nextTrail').hidden=!done||trail.selectedIndex===trails.length-1;
   $('keys').hidden=done;
   for(const id of actions){
    $(id).setAttribute('aria-pressed',String(action===id));
@@ -104,6 +105,7 @@
  }
  function reset(){
   arrange();
+  $('scene').dataset.level=trail.value;
   state=start(+trail.value);playing=paused=false;pose='';
   render();draw();
  }
@@ -121,6 +123,7 @@
   render();draw();
  }
  for(const id of actions)$(id).onclick=()=>select(id);
+ $('nextTrail').onclick=()=>{trail.selectedIndex++;reset();$('walk').focus()};
  $('replay').onclick=()=>{reset();$('walk').focus()};
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('game').classList.contains('expanded'))expand(false);

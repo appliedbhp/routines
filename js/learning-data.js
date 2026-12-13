@@ -2,6 +2,8 @@
 (function(root){
  const skills={planning:'Planning',memory:'Working memory',start:'Getting started',time:'Time management',flexibility:'Flexible thinking',regulation:'Self-regulation',monitor:'Self-monitoring',organization:'Organization'};
  const tools={
+ 'time-travelers':['Time Travelers',['time','planning','monitor'],'Guess how long a mission will take, then try it and compare your estimate with the clock.','Use your last time to make your next estimate.'],
+ 'switch-station':['Switch Station',['flexibility','monitor','regulation'],'Send parcels to the right train car. Watch for the rule to switch between color and shape.','Say the rule aloud before picking a car.'],
  'my-home':['My Home',['organization','planning'],'Choose one room or routine and build a checklist for it.','Pick one change to try and decide what reminder will help you return to the task.'],
  'freeze-forest':['Freeze Forest',['regulation','monitor','flexibility'],'Practice starting, stopping and noticing a change in a signal.','Say the sign aloud, then choose Walk, Run or Freeze.'],
  'robot-rescue':['Robot Rescue',['memory','planning','start','monitor'],'Practice holding a short plan in mind, checking progress, and finishing a rescue.','Use the checklist, route, hints, or one-step mode. Supports are tools, not cheats; every rescue counts.'],

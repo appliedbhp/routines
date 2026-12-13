@@ -2,11 +2,14 @@
  const trails=[
   {name:'Snowy Path',target:15,duration:2600},
   {name:'Pine Ridge',target:30,duration:2100},
-  {name:'Moonlit Pass',target:45,duration:1650}
+  {name:'Moonlit Pass',target:45,duration:1650},
+  {name:'Glacier Bend',target:60,duration:1450,freeze:1200,chance:.6},
+  {name:'Aurora Lake',target:75,duration:1250,freeze:1050,chance:.25,limit:3},
+  {name:'Summit Sprint',target:90,duration:1000,freeze:950,chance:.5,limit:4,jitter:450}
  ];
  function start(index){
   return {trail:trails[index],action:'idle',phase:'walk',matched:0,score:0,
-   switches:0,reaction:0,award:null,mistakes:0,loss:0,moves:1};
+   switches:0,reaction:0,award:null,mistakes:0,loss:0,moves:1,extra:0};
  }
  function choose(s,action){
   if(s.phase==='home'||!['walk','run','freeze'].includes(action))return;
@@ -39,15 +42,16 @@
   if(s.award===null)s.reaction+=ms;
   if(s.phase!==s.action)return;
   s.matched+=ms;
-  if(s.matched<(s.phase==='freeze'?1400:s.trail.duration))return;
+  if(s.matched<(s.phase==='freeze'?(s.trail.freeze??1400):s.trail.duration+s.extra))return;
   if(s.phase==='freeze'){
    s.phase=random()<.5?'walk':'run';
    s.moves=1;
-  }else if(s.moves>=2||(s.switches>0&&random()<.35)){
+  }else if(s.moves>=(s.trail.limit??2)||(s.switches>0&&random()<(s.trail.chance??.35))){
    s.phase='freeze';s.moves=0;
   }else{
    s.phase=s.phase==='walk'?'run':'walk';s.moves++;
   }
+  if(s.trail.jitter)s.extra=Math.floor(random()*s.trail.jitter);
   s.switches++;
   s.matched=s.reaction=0;
   s.award=null;
