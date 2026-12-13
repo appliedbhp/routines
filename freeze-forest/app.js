@@ -43,15 +43,35 @@
   Object.assign(el.style,{
    left:left+'%',bottom:bottom+'%',height:height+'%',aspectRatio:w+'/'+h
   });
-  $(front?'cue':'den').before(el);
+  $(front?'cue':'fox').before(el);
  }
- const far=[[256,1596,168,256],[896,1564,256,292],[1608,1548,200,308]];
- const mid=[[192,884,292,456],[864,872,320,468],[1528,884,344,456]];
- for(let i=0;i<15;i++)pine(far[i%3],i*7,21+i*7%12,29);
- for(let i=0;i<9;i++)pine(mid[i%3],i*12+2,40+i*13%19,19);
- pine([776,54,500,732],18,65,18);
- pine([60,60,556,728],-6,94,-4,true);
- pine([1452,72,500,708],107,85,-3,true);
+ pine([1528,884,344,456],97,49,17);
+ pine([60,60,556,728],-5,94,-4,true);
+ pine([1452,72,500,708],105,85,-3,true);
+
+ // Each row has a white gutter. Keep the crop inside the art on every edge.
+ const tops=[32,493,954,1416,1877];
+ const landscape=$('landscape');
+ let distance=0;
+ function panorama(el,row){
+  el.style.backgroundPosition='50% '+100*tops[row]/(2336-426)+'%';
+ }
+ panorama($('cabin'),3);
+ function arrange(){
+  const order=[0,1,2,4];
+  for(let i=order.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [order[i],order[j]]=[order[j],order[i]];
+  }
+  // Repeat the same sequence beyond the wrap point for wide displays.
+  landscape.replaceChildren();
+  for(const row of [...order,...order]){
+   const panel=document.createElement('div');
+   panorama(panel,row);
+   landscape.append(panel);
+  }
+  distance=0;
+ }
  const poses={};
  for(const name of ['idle','walk','run','jump','crouch']){
   poses[name]=new Image();
@@ -103,8 +123,9 @@
   frame=pose==='jump'||pose==='crouch'?Math.min(24,frame):frame%25;
   if(reduced.matches)frame=pose==='crouch'?12:0;
   fox.style.backgroundPosition=(frame%5)*25+'% '+Math.floor(frame/5)*25+'%';
-  const part=reduced.matches?0:Math.min(.94,steps/t.go);
-  fox.style.left=(14+73*(round+part)/t.rounds)+'%';
+  const offset=reduced.matches?0:distance;
+  landscape.style.transform='translate3d('+(-100*offset)+'%,0,0)';
+  fox.style.left=(phase==='home'?43:26+26*round/t.rounds)+'%';
  }
  function loop(now){
   const ms=Math.max(0,Math.min(now-last,100));last=now;
@@ -112,6 +133,9 @@
    elapsed+=ms;
    if(playing&&state.phase!=='home'){
     const old=state.phase;
+    if(old==='go'&&held&&!state.early&&!reduced.matches){
+     distance=(distance+ms*(state.steps < 550 ? .000085 : .00019))%4;
+    }
     tick(state,ms,held);
     if(old!==state.phase){phaseTime=elapsed;chime(state.phase);render()}
    }
@@ -120,6 +144,7 @@
   requestAnimationFrame(loop);
  }
  function reset(begin=false){
+  if(!begin||state?.phase==='home')arrange();
   state=start(+trail.value);playing=begin;held=paused=false;pose='';
   $('scene').dataset.trail=trail.value;
   render();draw();
