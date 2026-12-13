@@ -1,17 +1,51 @@
 (()=>{'use strict';
 const {missions,initial,move,route,simulate,same}=RobotRescue,$=id=>document.getElementById(id),arrows={up:'↑',right:'→',down:'↓',left:'←'},key='routines.robotRescue.v1';
-const robot='<svg class="robot" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 9v10" stroke="#173e49" stroke-width="4"/><circle cx="40" cy="8" r="5" fill="#ffcc69"/><rect x="12" y="20" width="56" height="43" rx="13" fill="#43b6a4" stroke="#173e49" stroke-width="3"/><rect x="20" y="29" width="40" height="22" rx="8" fill="#163e49"/><circle cx="30" cy="39" r="4" fill="#e1fff5"/><circle cx="50" cy="39" r="4" fill="#e1fff5"/><path d="M31 55q9 8 18 0" fill="none" stroke="#173e49" stroke-width="3"/><path d="M22 65v8m36-8v8M8 35v13m64-13v13" stroke="#173e49" stroke-width="7" stroke-linecap="round"/></svg>';
+const sheets={up:'n',down:'s',left:'w',right:'w'};
+const images={};
+for(const key of new Set(Object.values(sheets))){
+ const image=new Image();
+ image.src='Robo-lib__sprint_'+key+'-v1.png';
+ images[key]=image;
+}
+let arrival=null;
+function sprite(){
+ const direction=plan[cursor-1]||'down';
+ const actor=document.createElement('span');
+ actor.className='robot';
+ actor.setAttribute('aria-hidden','true');
+ const body=document.createElement('span');
+ body.className='sprint '+direction;
+ body.style.backgroundImage='url("'+images[sheets[direction]].src+'")';
+ actor.append(body);
+ return actor;
+}
+function sprint(from){
+ const actor=$('board').querySelector('.robot');
+ if(!actor.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return 0;
+ const origin=$('board').children[from[1]*missions[selected].size[0]+from[0]];
+ const dx=origin.offsetLeft-actor.parentElement.offsetLeft;
+ const dy=origin.offsetTop-actor.parentElement.offsetTop;
+ const duration=520;
+ actor.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],duration);
+ // One stride per tile, reading the 8 by 8 sheets in row order.
+ const frames=Array.from({length:13},(_,i)=>{
+  const n=((cursor-1)*13+i)%64;
+  return {backgroundPosition:(n%8)*100/7+'% '+Math.floor(n/8)*100/7+'%',easing:'steps(1,end)'};
+ });
+ actor.firstChild.animate(frames,duration);
+ return duration;
+}
 let completed=[],selected=0;try{const saved=JSON.parse(localStorage.getItem(key));completed=Array.isArray(saved?.completed)?saved.completed.filter(n=>Number.isInteger(n)&&n>=0&&n<missions.length):[];selected=Number.isInteger(saved?.selected)?Math.max(0,Math.min(missions.length-1,saved.selected)):0;}catch{}
 let plan=[],state=initial(missions[selected]),cursor=0,running=false,timer=null,showPlan=true,showChecklist=true,sound=false,audio=null,finishing=false;
 function save(){try{localStorage.setItem(key,JSON.stringify({completed:[...new Set(completed)],selected}));}catch{$('storageNote').textContent='Saving on this device is unavailable. You can still play all missions.';}}
 function message(text){$('status').textContent=text;}
 function stop(){running=false;clearTimeout(timer);timer=null;$('run').textContent='▶ Run plan';}
-function reset(messageText='Robot reset. Your route is still here to use or change.') {stop();state=initial(missions[selected]);cursor=0;finishing=false;$('celebration').hidden=true;document.querySelector('.rescue-layout').inert=false;render();message(messageText);}
+function reset(messageText='Robot reset. Your route is still here to use or change.') {clearTimeout(arrival);stop();state=initial(missions[selected]);cursor=0;finishing=false;$('celebration').hidden=true;document.querySelector('.rescue-layout').inert=false;render();message(messageText);}
 function load(index){stop();selected=index;plan=[];reset(missions[index].tip);$('mission').value=String(index);save();}
 function render(){const m=missions[selected];$('missionName').textContent=m.name;$('missionTip').textContent=m.tip;$('progress').textContent=completed.length+' of '+missions.length+' missions rescued';
  const board=$('board');board.replaceChildren();board.style.gridTemplateColumns=`repeat(${m.size[0]},minmax(0,1fr))`;
  const positions=[];for(let y=0;y<m.size[1];y++)for(let x=0;x<m.size[0];x++){const at=[x,y],cell=document.createElement('div'),wall=m.walls.some(w=>same(w,at)),g=m.goals.findIndex(g=>same(g.at,at)),here=same(state.at,at);cell.className='tile'+(wall?' wall':'')+(g>=0?(g<state.done?' done':' goal'):'');
- if(wall){cell.textContent='🪨';positions.push(`rock at column ${x+1}, row ${y+1}`);}if(g>=0){cell.textContent=g<state.done?'✓':m.goals[g].icon;const number=document.createElement('span');number.className='goal-number';number.textContent=g+1;cell.append(number);positions.push(`${m.goals[g].name} at column ${x+1}, row ${y+1}`);}if(here){cell.insertAdjacentHTML('beforeend',robot);if(m.goals.slice(0,state.done).some(g=>g.icon==='🐣')){const pip=document.createElement('span');pip.className='passenger';pip.textContent='🐣';cell.append(pip);}}board.append(cell);}
+ if(wall){cell.textContent='🪨';positions.push(`rock at column ${x+1}, row ${y+1}`);}if(g>=0){cell.textContent=g<state.done?'✓':m.goals[g].icon;const number=document.createElement('span');number.className='goal-number';number.textContent=g+1;cell.append(number);positions.push(`${m.goals[g].name} at column ${x+1}, row ${y+1}`);}if(here){const actor=sprite();cell.append(actor);if(m.goals.slice(0,state.done).some(g=>g.icon==='🐣')){const pip=document.createElement('span');pip.className='passenger';pip.textContent='🐣';actor.append(pip);}}board.append(cell);}
  board.setAttribute('aria-label',`${m.size[0]} columns by ${m.size[1]} rows. Robot at column ${state.at[0]+1}, row ${state.at[1]+1}. ${positions.join('. ')}.`);
  $('checklist').replaceChildren();m.goals.forEach((goal,i)=>{const li=document.createElement('li');li.textContent=(i<state.done?'✓ ':i===state.done?'Next: ':'')+goal.name;li.className=i<state.done?'complete':i===state.done?'current':'';$('checklist').append(li);});
  $('plan').replaceChildren();plan.forEach((direction,i)=>{const li=document.createElement('li'),button=document.createElement('button');li.className=i<cursor?'executed':i===cursor?'active':'';button.type='button';button.textContent=arrows[direction];button.setAttribute('aria-label',`Remove move ${i+1}: ${direction}`);button.disabled=running;button.onclick=()=>{edit();plan.splice(i,1);render();message('Move removed. Try your revised plan.');};li.append(button);$('plan').append(li);});if(!plan.length){const empty=document.createElement('li');empty.textContent='Your arrows go here.';$('plan').append(empty);}
@@ -22,7 +56,15 @@ function edit(){if(cursor>0||finishing)reset('Plan updated. The robot will try i
 function add(direction){if(running||finishing||plan.length>=48)return;plan.push(direction);render();message(`${direction} added. ${plan.length} moves in your route.`);}
 function tone(){if(!sound)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();[523,659,784].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.13;o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.25);});}catch{}}
 function celebrate(){stop();finishing=true;if(!completed.includes(selected))completed.push(selected);save();render();$('next').textContent=selected===missions.length-1?'Back to first mission':'Next mission';$('celebration').hidden=false;document.querySelector('.rescue-layout').inert=true;message('Rescue complete! Every rescue counts.');$('celebration').focus();tone();}
-function advance(){if(cursor>=plan.length)return false;const result=move(missions[selected],state,plan[cursor]);if(result.blocked){stop();render();message(`Move ${cursor+1}: ${result.message} Your progress is safe. Reset to revise your route.`);return false;}state=result.state;cursor++;render();if(state.done===missions[selected].goals.length){celebrate();return false;}message(result.message||`Move ${cursor} done. Next job: ${missions[selected].goals[state.done].name}.`);if(cursor===plan.length){stop();render();message('Route finished. There is another job to do. Add more arrows or use Next move.');return false;}return true;}
+function advance(){if(cursor>=plan.length)return false;const result=move(missions[selected],state,plan[cursor]);if(result.blocked){stop();render();message(`Move ${cursor+1}: ${result.message} Your progress is safe. Reset to revise your route.`);return false;}const from=state.at;
+ state=result.state;
+ cursor++;
+ finishing=state.done===missions[selected].goals.length;
+ if(finishing||cursor===plan.length)stop();
+ render();
+ const delay=sprint(from);
+ if(finishing){arrival=setTimeout(celebrate,delay);return false;}
+ message(result.message||`Move ${cursor} done. Next job: ${missions[selected].goals[state.done].name}.`);if(cursor===plan.length){message('Route finished. There is another job to do. Add more arrows or use Next move.');return false;}return true;}
 function loop(){if(!running)return;if(advance())timer=setTimeout(loop,650);}
 missions.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${i+1}. ${m.name}`;$('mission').append(o);});$('mission').value=selected;$('mission').onchange=e=>load(Number(e.target.value));
  document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>add(b.dataset.move));
