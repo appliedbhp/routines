@@ -8,6 +8,14 @@ for(const key of new Set(Object.values(sheets))){
  images[key]=image;
 }
 let arrival=null;
+function chick(passenger=false){
+ const pip=document.createElement('span');
+ pip.className=passenger?'pip passenger':'pip';
+ pip.setAttribute('aria-hidden','true');
+ // Keep the hop in phase when the route editor rebuilds the board.
+ pip.style.animationDelay=-(performance.now()%(passenger?3000:2100))+'ms';
+ return pip;
+}
 function sprite(){
  const direction=plan[cursor-1]||'down';
  const actor=document.createElement('span');
@@ -45,7 +53,11 @@ function load(index){stop();selected=index;plan=[];reset(missions[index].tip);$(
 function render(){const m=missions[selected];$('missionName').textContent=m.name;$('missionTip').textContent=m.tip;$('progress').textContent=completed.length+' of '+missions.length+' missions rescued';
  const board=$('board');board.replaceChildren();board.style.gridTemplateColumns=`repeat(${m.size[0]},minmax(0,1fr))`;
  const positions=[];for(let y=0;y<m.size[1];y++)for(let x=0;x<m.size[0];x++){const at=[x,y],cell=document.createElement('div'),wall=m.walls.some(w=>same(w,at)),g=m.goals.findIndex(g=>same(g.at,at)),here=same(state.at,at);cell.className='tile'+(wall?' wall':'')+(g>=0?(g<state.done?' done':' goal'):'');
- if(wall){cell.textContent='🪨';positions.push(`rock at column ${x+1}, row ${y+1}`);}if(g>=0){cell.textContent=g<state.done?'✓':m.goals[g].icon;const number=document.createElement('span');number.className='goal-number';number.textContent=g+1;cell.append(number);positions.push(`${m.goals[g].name} at column ${x+1}, row ${y+1}`);}if(here){const actor=sprite();cell.append(actor);if(m.goals.slice(0,state.done).some(g=>g.icon==='🐣')){const pip=document.createElement('span');pip.className='passenger';pip.textContent='🐣';actor.append(pip);}}board.append(cell);}
+ if(wall){cell.textContent='🪨';positions.push(`rock at column ${x+1}, row ${y+1}`);}if(g>=0){if(g>=state.done&&m.goals[g].icon==='🐣')cell.append(chick());else if(m.goals[g].icon==='🏠'){
+ const barn=document.createElement('span');
+ barn.className='barn'+(g===state.done?' open':g<state.done?' delivered':'');
+ cell.append(barn);
+}else cell.textContent=g<state.done?'✓':m.goals[g].icon;const number=document.createElement('span');number.className='goal-number';number.textContent=g+1;cell.append(number);positions.push(`${m.goals[g].name} at column ${x+1}, row ${y+1}`);}if(here){const actor=sprite();cell.append(actor);if(m.goals.slice(0,state.done).some(g=>g.icon==='🐣')){actor.append(chick(true));}}board.append(cell);}
  board.setAttribute('aria-label',`${m.size[0]} columns by ${m.size[1]} rows. Robot at column ${state.at[0]+1}, row ${state.at[1]+1}. ${positions.join('. ')}.`);
  $('checklist').replaceChildren();m.goals.forEach((goal,i)=>{const li=document.createElement('li');li.textContent=(i<state.done?'✓ ':i===state.done?'Next: ':'')+goal.name;li.className=i<state.done?'complete':i===state.done?'current':'';$('checklist').append(li);});
  $('plan').replaceChildren();plan.forEach((direction,i)=>{const li=document.createElement('li'),button=document.createElement('button');li.className=i<cursor?'executed':i===cursor?'active':'';button.type='button';button.textContent=arrows[direction];button.setAttribute('aria-label',`Remove move ${i+1}: ${direction}`);button.disabled=running;button.onclick=()=>{edit();plan.splice(i,1);render();message('Move removed. Try your revised plan.');};li.append(button);$('plan').append(li);});if(!plan.length){const empty=document.createElement('li');empty.textContent='Your arrows go here.';$('plan').append(empty);}
@@ -56,13 +68,14 @@ function edit(){if(cursor>0||finishing)reset('Plan updated. The robot will try i
 function add(direction){if(running||finishing||plan.length>=48)return;plan.push(direction);render();message(`${direction} added. ${plan.length} moves in your route.`);}
 function tone(){if(!sound)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();[523,659,784].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.13;o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.25);});}catch{}}
 function celebrate(){stop();finishing=true;if(!completed.includes(selected))completed.push(selected);save();render();$('next').textContent=selected===missions.length-1?'Back to first mission':'Next mission';$('celebration').hidden=false;document.querySelector('.rescue-layout').inert=true;message('Rescue complete! Every rescue counts.');$('celebration').focus();tone();}
-function advance(){if(cursor>=plan.length)return false;const result=move(missions[selected],state,plan[cursor]);if(result.blocked){stop();render();message(`Move ${cursor+1}: ${result.message} Your progress is safe. Reset to revise your route.`);return false;}const from=state.at;
+function advance(){if(cursor>=plan.length)return false;const result=move(missions[selected],state,plan[cursor]);if(result.blocked){stop();render();message(`Move ${cursor+1}: ${result.message} Your progress is safe. Reset to revise your route.`);return false;}const from=state.at,priorDone=state.done;
  state=result.state;
  cursor++;
  finishing=state.done===missions[selected].goals.length;
  if(finishing||cursor===plan.length)stop();
  render();
  const delay=sprint(from);
+ if(delay&&finishing)$('board').querySelector('.barn.delivered')?.classList.add('closing'); else if(delay&&result.state.done>priorDone)$('board').querySelector('.barn.open')?.classList.add('opening');
  if(finishing){arrival=setTimeout(celebrate,delay);return false;}
  message(result.message||`Move ${cursor} done. Next job: ${missions[selected].goals[state.done].name}.`);if(cursor===plan.length){message('Route finished. There is another job to do. Add more arrows or use Next move.');return false;}return true;}
 function loop(){if(!running)return;if(advance())timer=setTimeout(loop,650);}
