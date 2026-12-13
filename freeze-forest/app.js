@@ -3,13 +3,45 @@
  const {start,tick,trails}=Forest, move=$('move'),trail=$('trail'),fox=$('fox');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  // Sprite windows in the supplied 2048px winter pine sheet.
+ // Only key out white connected to the sheet edge. Interior snow stays opaque.
+ const trees=new Image();
+ const windows=[];
+ trees.onload=()=>{
+  const sheet=document.createElement('canvas');
+  const size=sheet.width=sheet.height=2048;
+  const ctx=sheet.getContext('2d');
+  ctx.drawImage(trees,0,0);
+  const pixels=ctx.getImageData(0,0,size,size),data=pixels.data;
+  const queue=new Uint32Array(size*size);
+  let head=0,end=0;
+  function visit(i){
+   const p=i*4;
+   if(data[p+3]&&data[p]>=242&&data[p+1]>=242&&data[p+2]>=242){
+    data[p+3]=0;
+    queue[end++]=i;
+   }
+  }
+  visit(0);
+  while(head<end){
+   const i=queue[head++];
+   if(i%size)visit(i-1);
+   if(i%size!==size-1)visit(i+1);
+   if(i>=size)visit(i-size);
+   if(i<size*(size-1))visit(i+size);
+  }
+  ctx.putImageData(pixels,0,0);
+  for(const [el,x,y,w,h] of windows){
+   el.width=w;el.height=h;
+   el.getContext('2d').drawImage(sheet,x,y,w,h,0,0,w,h);
+  }
+ };
+ trees.src='pines.jpeg';
  function pine([x,y,w,h],left,height,bottom,front=false){
-  const el=document.createElement('i');
+  const el=document.createElement('canvas');
+  windows.push([el,x,y,w,h]);
   el.className='pine';
   Object.assign(el.style,{
-   left:left+'%',bottom:bottom+'%',height:height+'%',aspectRatio:w+'/'+h,
-   backgroundSize:204800/w+'% '+204800/h+'%',
-   backgroundPosition:x*100/(2048-w)+'% '+y*100/(2048-h)+'%'
+   left:left+'%',bottom:bottom+'%',height:height+'%',aspectRatio:w+'/'+h
   });
   $(front?'cue':'den').before(el);
  }
@@ -18,8 +50,8 @@
  for(let i=0;i<15;i++)pine(far[i%3],i*7,21+i*7%12,29);
  for(let i=0;i<9;i++)pine(mid[i%3],i*12+2,40+i*13%19,19);
  pine([776,54,500,732],18,65,18);
- pine([60,60,556,728],-3,94,-4,true);
- pine([1452,72,500,708],104,85,-3,true);
+ pine([60,60,556,728],-6,94,-4,true);
+ pine([1452,72,500,708],107,85,-3,true);
  const poses={};
  for(const name of ['idle','walk','run','jump','crouch']){
   poses[name]=new Image();
