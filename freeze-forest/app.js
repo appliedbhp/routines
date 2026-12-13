@@ -77,7 +77,7 @@
   poses[name]=new Image();
   poses[name].src=name+'.png';
  }
- trails.forEach((t,i)=>trail.add(new Option(t.name+' · '+t.rounds+' stops',i)));
+ trails.forEach((t,i)=>trail.add(new Option(t.name+' · '+t.target+' points',i)));
  let state,playing=false,paused=false,audio,sound=false;
  let last=0,elapsed=0,pose='',poseTime=0,phaseTime=0;
  const labels={walk:'▶ Walk',run:'▶▶ Run',freeze:'■ Freeze',home:'★ Cave reached!',paused:'Paused'};
@@ -93,17 +93,17 @@
  }
  function text(id,value){if($(id).textContent!==value)$(id).textContent=value}
  function render(){
-  const {round,phase,action,trail:t}=state;
+  const {score,award,phase,action,trail:t}=state;
   const done=phase==='home';
   const target=labels[phase].split(' ').at(-1);
   text('cue',paused?'Paused':labels[phase]);
-  text('note',paused?'Your trail is waiting.':done?'Fargo reached the ice cave! What helped you stop?':
-   !playing?'Choose Walk to start the trail.':action===phase?target+' matched! Watch for the next sign.':
+  text('note',paused?'Your trail is waiting.':done?'+'+award+' · Fargo reached the ice cave!':
+   !playing?'Choose Walk to start. Quick switches earn up to 3 points.':action===phase?(award?'+'+award+' · ':'')+target+' matched! Watch for the next sign.':
    'Choose '+target+' now. Fargo is '+({walk:'walking',run:'running',freeze:'still'})[action]+'.');
   text('pause',paused?'Resume':'Pause');
   $('pause').disabled=!playing||done;
   $('scene').dataset.phase=paused?'paused':phase;
-  $('scene').classList.toggle('finish',done||state.index===state.cues.length-1);
+  $('scene').classList.toggle('finish',score>=t.target*.8);
   $('actions').hidden=done;
   $('replay').hidden=!done;
   $('keys').hidden=done;
@@ -111,8 +111,8 @@
    $(id).setAttribute('aria-pressed',String(action===id));
    $(id).disabled=paused;
   }
-  $('progress').max=t.rounds;$('progress').value=round;
-  text('count',round+' of '+t.rounds+' stops');
+  $('progress').max=t.target;$('progress').value=Math.min(score,t.target);
+  text('count',score+' / '+t.target+' points');
  }
  function draw(){
   const {phase,action}=state;
@@ -126,15 +126,16 @@
   if(reduced.matches)frame=pose==='crouch'?12:0;
   fox.style.backgroundPosition=(frame%5)*25+'% '+Math.floor(frame/5)*25+'%';
   landscape.style.transform='translate3d('+(-100*distance)+'%,0,0)';
-  fox.style.left=(32+23*Math.min(1,state.index/(state.cues.length-1)))+'%';
+  const progress=Math.min(1,state.score/state.trail.target);
+  fox.style.left='calc('+(22+78*progress)+'% - min('+(48*progress)+'cqh,'+(28*progress)+'cqw))';
  }
- function loop(now){
-  const ms=Math.max(0,Math.min(now-last,100));last=now;
+ function advance(now){
+  const ms=Math.max(0,now-last);last=Math.max(now,last);
   if(!paused){
    elapsed+=ms;
    if(playing&&state.phase!=='home'){
     const old=state.phase;
-    if(!reduced.matches){
+    if(!reduced.matches&&state.score<state.trail.target*.8){
      distance=(distance+ms*({walk:.000085,run:.00019,freeze:0,idle:0})[state.action])%5;
     }
     tick(state,ms);
@@ -142,6 +143,9 @@
    }
    draw();
   }
+ }
+ function loop(){
+  advance(performance.now());
   requestAnimationFrame(loop);
  }
  function reset(){
@@ -151,12 +155,16 @@
  }
  function pause(value){
   if(!playing||state.phase==='home')return;
-  paused=value;render();
+  if(value)advance(performance.now());
+  paused=value;last=performance.now();render();
   if(!paused)$(state.action).focus({preventScroll:true});
  }
  function select(action){
   if(paused||state.phase==='home')return;
-  playing=true;Forest.choose(state,action);render();draw();
+  advance(performance.now());
+  playing=true;Forest.choose(state,action);
+  if(state.phase==='home'){phaseTime=elapsed;chime('home')}
+  render();draw();
  }
  for(const id of actions)$(id).onclick=()=>select(id);
  $('replay').onclick=()=>{reset();$('walk').focus()};
