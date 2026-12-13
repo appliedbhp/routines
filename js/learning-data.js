@@ -3,7 +3,7 @@
  const skills={planning:'Planning',memory:'Working memory',start:'Getting started',time:'Time management',flexibility:'Flexible thinking',regulation:'Self-regulation',monitor:'Self-monitoring',organization:'Organization'};
  const tools={
  'my-home':['My Home',['organization','planning'],'Choose one room or routine and build a checklist for it.','Pick one change to try and decide what reminder will help you return to the task.'],
- 'freeze-forest':['Freeze Forest',['regulation','monitor','flexibility'],'Practice starting, stopping and noticing a change in a signal.','Watch Fargo. Try saying “let go” when the slow-down cue appears.'],
+ 'freeze-forest':['Freeze Forest',['regulation','monitor','flexibility'],'Practice starting, stopping and noticing a change in a signal.','Say the sign aloud, then choose Walk, Run or Freeze.'],
  'robot-rescue':['Robot Rescue',['memory','planning','start','monitor'],'Practice holding a short plan in mind, checking progress, and finishing a rescue.','Use the checklist, route, hints, or one-step mode. Supports are tools, not cheats; every rescue counts.'],
  'notebook-studio':['Notebook Studio',['organization','start'],'Make writing space that fits the task.','Choose a paper pattern and guide spacing, then try a sheet before printing a notebook.'],
  'side-quest':['Side Quest',['flexibility','monitor'],'Explore distractions and returning to a task through a platform game.','Play a short round, then reflect on what helped you return to your goal.'],

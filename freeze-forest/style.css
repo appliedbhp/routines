@@ -13,27 +13,27 @@
 #scene{position:relative;height:clamp(218px,43vh,470px);overflow:hidden;border-radius:16px;background:#addde2;container-type:size}
 .expanded #scene{flex:1;min-height:135px}
 #cue{position:absolute;top:6%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#183d47;color:white;font-size:clamp(20px,10cqh,48px);font-weight:900;border:3px solid white;padding:.18em .75em;border-radius:2em;box-shadow:0 5px 0 #15383140}
-#scene[data-phase=go] #cue{background:#087242}
-#scene[data-phase=slow] #cue{color:#472a0a;background:#ffcd56}
+#scene[data-phase=walk] #cue{background:#087242}
+#scene[data-phase=run] #cue{color:#472a0a;background:#ffcd56}
 #scene[data-phase=freeze] #cue{background:#aa3043}
 #fox{position:absolute;bottom:1%;width:min(31cqw,59cqh);aspect-ratio:1;transform:translateX(-50%);background-size:500% 500%;background-repeat:no-repeat;filter:drop-shadow(0 3px 2px #49341944)}
 #track{font-size:.92rem;font-weight:700}
 #track progress{accent-color:#187456;flex:1;min-width:60px;width:40%}
 #note{font-weight:700;min-height:1.4em}
-#game #move{background:#125947;color:white;width:min(100%,420px);align-self:center;min-height:58px;font-size:1.3rem;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 4px #073829}
-#game #move:active{transform:translateY(3px);box-shadow:none}
+
+
 #keys{margin:2px;font-size:.9rem}
 #guide{max-width:min(440px,94vw);color:#173b32;text-align:left;border:0;border-radius:20px;line-height:1.5}
 #guide::backdrop{background:#092f37aa;backdrop-filter:blur(4px)}
 @media(max-width:650px){#game .bar>*{font-size:14px;padding:6px 8px;flex:auto}#game select{width:100%}#game{gap:9px}#note{min-height:2.6em}}
-@media(max-height:500px){#game{gap:5px;padding:6px}#keys{display:none}#game #move{min-height:44px}#game .bar>*{font-size:13px;padding:4px}#note{font-size:14px}}
+@media(max-height:500px){#game{gap:5px;padding:6px}#keys{display:none}#game .bar>*{font-size:13px;padding:4px}#note{font-size:14px}}
 #scene{isolation:isolate}
 #scene .pine{position:absolute;display:block;transform:translateX(-50%);width:auto;pointer-events:none}
 #scene #fox~.pine{max-height:49cqw}
 
-#landscape,#cabin{position:absolute;inset:0 auto 0 0;width:368cqh}
+#landscape{position:absolute;inset:0 auto 0 0;width:368cqh}
 #landscape{display:flex;will-change:transform;left:-85cqh}
-#landscape>div,#cabin{
+#landscape>div{
  background-image:url(trails.jpeg);background-repeat:no-repeat;
  background-size:104.66% 548.357%;
 }
@@ -41,10 +41,24 @@
  flex:none;height:100%;width:106.8%;margin-right:-6.8%;
  mask-image:linear-gradient(to right,transparent,#000 6.3%);
 }
-#cabin{width:max(393cqh,160%);left:60%;transform:translateX(-38%);opacity:0}
-#scene[data-phase=home] #cabin{opacity:1}
+
+
 #scene #fox{bottom:6%;width:min(35cqw,53cqh)}
 @media(prefers-reduced-motion:no-preference){
- #cabin{transition:opacity .42s}
+
  #fox{transition:left .45s ease-out}
 }
+#actions:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1vw,14px)}
+#actions button,#replay{min-height:56px;font-size:clamp(16px,2vw,22px);font-weight:800;padding:6px 2px;touch-action:manipulation;box-shadow:0 3px #aec5be}
+#actions kbd{display:inline-block;border:1px solid currentColor;padding:1px 6px;border-radius:5px;font-size:.8em}
+#actions [aria-pressed=true]{background:#143e34;color:white;box-shadow:0 3px #0c201a}
+#actions [aria-pressed=true]::before{content:'✓ '}
+#game #replay{background:#125947;color:white}
+#game[tabindex="-1"]{outline:none}
+#cave{position:absolute;bottom:-1%;left:73%;height:min(100cqh,63cqw);aspect-ratio:1;transform:translateX(-50%) scaleX(-1);background:url(cave.png) center/contain no-repeat;opacity:0;
+clip-path:polygon(10% 20%,11% 17%,16% 14%,26% 11%,32% 11%,41% 17%,50% 16.5%,55% 21%,69% 24%,72% 29%,72% 34%,77% 38%,79% 47%,83% 51%,85% 65%,89% 69%,92% 79%,93% 80%,86% 86%,75% 86%,65% 90%,34% 89%,18% 87%,8% 82%,10% 72%,8% 68%,8% 62%,10% 57%,8% 50%,9% 41%,10% 39%,8.5% 28%,11% 24%)}
+#scene.finish #cave{opacity:1}
+#scene.finish .pine{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){#cave{transition:opacity .35s}}
+@media(max-width:540px){#actions kbd{display:none}#actions button{font-size:16px}}
+@media(max-height:500px){#actions button{min-height:44px}}
