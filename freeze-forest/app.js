@@ -52,6 +52,7 @@
   text('cue',paused?'Paused':labels[phase]);
   text('note',paused?'Your trail is waiting.':done?'+'+award+' · Fargo reached the ice cave!':
    !playing?'Choose Walk to start. Quick switches earn up to 3 points.':action===phase?(award?'+'+award+' · ':'')+target+' matched! Watch for the next sign.':
+   state.mistakes?(state.loss?'−'+state.loss+' · ':'')+'Try '+target+'. Next wrong choice costs '+Math.min(3,state.mistakes+1)+' points.':
    'Choose '+target+' now. Fargo is '+({walk:'walking',run:'running',freeze:'still'})[action]+'.');
   text('pause',paused?'Resume':'Pause');
   $('pause').disabled=!playing||done;

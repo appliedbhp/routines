@@ -6,19 +6,26 @@
  ];
  function start(index){
   return {trail:trails[index],action:'idle',phase:'walk',matched:0,score:0,
-   switches:0,reaction:0,award:null,miss:false,moves:1};
+   switches:0,reaction:0,award:null,mistakes:0,loss:0,moves:1};
  }
  function choose(s,action){
   if(s.phase==='home'||!['walk','run','freeze'].includes(action))return;
+  // The previous action carries over without penalty until the player responds.
+  if(action===s.action&&(s.mistakes||s.award!==null))return;
   s.action=action;
   if(action!==s.phase){
    s.matched=0;
-   s.miss=true;
+   s.mistakes++;
+   s.loss=Math.min(s.score,s.mistakes,3);
+   s.score-=s.loss;
    return;
   }
+  const corrected=s.mistakes>0;
+  s.mistakes=s.loss=0;
+  if(corrected){s.award=0;return;}
   // Only the first match for this sign scores, even after switching away and back.
   if(s.award!==null)return;
-  s.award=!s.switches?0:s.miss?1:s.reaction<=1000?3:s.reaction<=2000?2:1;
+  s.award=!s.switches?0:s.reaction<=1000?3:s.reaction<=2000?2:1;
   s.score+=s.award;
   if(s.score>=s.trail.target)s.phase='home';
  }
@@ -39,7 +46,7 @@
   s.switches++;
   s.matched=s.reaction=0;
   s.award=null;
-  s.miss=false;
+
  }
  const api={start,choose,tick,trails};
  if(typeof module!=='undefined')module.exports=api;else root.Forest=api;

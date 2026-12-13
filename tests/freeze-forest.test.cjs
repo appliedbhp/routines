@@ -9,11 +9,26 @@ function begin(i=0){
 test('elapsed time to the first correct switch controls points',()=>{
  for(const [ms,points] of [[0,3],[1000,3],[1001,2],[2000,2],[2001,1],[9000,1]]){
   const s=begin();tick(s,ms);choose(s,'run');assert.equal(s.score,points);
-  choose(s,'run');choose(s,'freeze');choose(s,'run');assert.equal(s.score,points);
+  choose(s,'run');assert.equal(s.score,points);
  }
 });
-test('correcting a wrong choice earns one point',()=>{
- const s=begin();choose(s,'freeze');choose(s,'run');assert.equal(s.score,1);
+test('penalties escalate, cap at three, and reset after a correction',()=>{
+ const s=begin();s.score=12;
+ tick(s,5000);assert.equal(s.score,12);
+ choose(s,'walk');assert.equal(s.score,11);
+ choose(s,'walk');assert.equal(s.score,11);
+ choose(s,'freeze');assert.equal(s.score,9);
+ choose(s,'walk');assert.equal(s.score,6);
+ choose(s,'freeze');assert.equal(s.score,3);
+ choose(s,'run');assert.equal(s.score,3);assert.equal(s.mistakes,0);
+ tick(s,3000);choose(s,'walk');assert.equal(s.score,2);
+ choose(s,'run');assert.equal(s.score,0);
+ choose(s,'walk');assert.equal(s.score,0);assert.equal(s.loss,0);
+ choose(s,'freeze');tick(s,1500);choose(s,s.phase);assert.equal(s.score,3);
+});
+test('switching away from a match costs points and returning cannot farm rewards',()=>{
+ const s=begin();choose(s,'run');choose(s,'freeze');choose(s,'run');
+ assert.equal(s.score,2);assert.equal(s.award,0);
 });
 trails.forEach((t,i)=>test(t.name+' requires the target even on slow runs',()=>{
  for(const delay of [500,1500,5000]){
