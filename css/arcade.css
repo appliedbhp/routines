@@ -13,12 +13,25 @@
 .arcade #feedback{font-weight:700;min-height:1.5em}
 .arcade dialog{max-width:min(92vw,420px);border:0;border-radius:20px;padding:24px;text-align:left;line-height:1.6;color:#183449}
 .arcade dialog::backdrop{background:#0b2347aa;backdrop-filter:blur(5px)}
-.train #stage{background:radial-gradient(circle at 83% 25%,#fff7c5 0 6%,transparent 6.3%),linear-gradient(#8cd8ed,#ffe8c8 80%)}
-.train #stage:before,.train #stage:after{content:"";position:absolute;inset:0;z-index:-1}
-.train #stage:before{background:radial-gradient(ellipse at 12% 120%,#3b8877 0 40%,transparent 40.4%),radial-gradient(ellipse at 88% 109%,#79ad72 0 43%,transparent 43.4%),radial-gradient(ellipse at 0 100%,#9bc5ab 0 51%,transparent 51.4%)}
-.train #stage:after{top:auto;height:15%;border-block:7px solid #435569;background:repeating-linear-gradient(90deg,#7e563c 0 20px,#ad805b 20px 26px,#b5c8c2 26px 52px)}
-.train .sign{background:#163447;border:4px solid white;color:white;padding:.3em .8em;border-radius:14px;font-weight:900;font-size:clamp(18px,3vw,32px);box-shadow:0 5px #18384a44}
-.train .parcel{display:grid;justify-items:center;align-content:center;gap:6px;height:134px;width:155px;background:linear-gradient(90deg,transparent 38%,#fce0af 38% 62%,transparent 62%),#efb574;border:4px solid #784422;border-radius:10px;box-shadow:inset 0 10px #ffce90,0 8px #854c2b;font-size:18px}
+.arcade .train #stage{padding:0;min-height:0;aspect-ratio:2.04;flex:none;background:#a1d5e6;container-type:inline-size}
+.arcade .train.wide #stage{width:min(100%,100vh);align-self:center;margin-block:auto}
+.train .crossing{position:absolute;width:100%;aspect-ratio:16/9;bottom:0;background:url(../switch-station/crossing.jpeg) center/cover;container-type:inline-size}
+.train .arrival{position:absolute;inset:0}
+.train .coach{position:absolute;width:72%;height:auto;left:14%;top:19%;transform:rotate(-1.55deg);filter:drop-shadow(0 .7cqw .35cqw #351f2080)}
+.train .sign{position:absolute;width:46%;left:27%;top:18%;color:#fff1bb;background:#103d40;border:.45cqw solid #422822;box-shadow:inset 0 0 0 .45cqw #ffcf70,inset 0 0 0 .86cqw #895629,0 .6cqw #462922,0 1cqw .45cqw #3c201e55;border-radius:1cqw;padding:2cqw 4cqw;box-sizing:border-box}
+.train .sign:before,.train .sign:after{content:"";position:absolute;top:100%;width:1.6cqw;height:14cqw;left:9%;background:linear-gradient(90deg,#412928 20%,#e7ac55 20% 39%,#956333 39% 80%,#412928 80%);z-index:-1}
+.train .sign:after{left:auto;right:9%}
+.train .arrival{isolation:isolate}
+.train .sign svg{width:100%;display:block;filter:drop-shadow(0 .32cqw #071f26)}
+.train .parcel{position:absolute;left:50%;top:57%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:.65cqw;padding:1cqw;background:linear-gradient(90deg,transparent 40%,#ffdfa0 40% 60%,transparent 60%),#efb574;border:.42cqw solid #502922;border-radius:.7cqw;box-shadow:inset 0 .55cqw #ffdc9c,0 .65cqw #854c2b,0 1cqw .6cqw #240e11aa;font-size:clamp(12px,2cqw,23px);line-height:1.2}
+.train .parcel b{background:#fff7df;padding:.2em .45em;white-space:nowrap;border-radius:.25em}
+.train .parcel .stamp{width:7cqw;filter:drop-shadow(0 1px #623825)}
+.train .parcel:before{content:"";position:absolute;top:.65cqw;width:7.8cqw;height:7.8cqw;background:#fff8e4;border-radius:.5cqw;z-index:-1}
+.train .finished .sign{top:32%}
+.train .finished .sign:before,.train .finished .sign:after{height:30cqw}
+@container (max-width:520px){.train .crossing{width:142%}}
+.arcade .train{container-type:inline-size}
+@container (max-width:520px){.arcade .train #stage{aspect-ratio:1.43}}
 .train .c0{--paint:#c33342}.train .c1{--paint:#235ec1}.train .c2{--paint:#edac0b}
 .train .stamp{display:block;width:54px;aspect-ratio:1;background:var(--paint)}
 .train .s0{border-radius:50%}.train .s1{clip-path:polygon(50% 0,100% 100%,0 100%)}
@@ -27,8 +40,14 @@
 .train .car:after{left:auto;right:12%}
 .arcade .orbit #stage{color:#fff;background:radial-gradient(circle at 15px 11px,#fff9 1px,transparent 1.6px) 0 0/63px 71px,radial-gradient(circle at 12px 22px,#f5db9466 1px,transparent 2px) 0 0/91px 53px,linear-gradient(140deg,#172349,#412868 65%,#754682)}
 .orbit #stage h2{color:white;font-size:clamp(21px,4vw,34px)}
-.orbit #stage:before,.orbit .planet{content:"";width:140px;aspect-ratio:1;border-radius:50%;background:repeating-linear-gradient(155deg,#f88a6e 0 20px,#ef7060 20px 28px,#ffb776 28px 50px);box-shadow:inset -28px -15px #6b245957}
-.orbit #stage:before{position:absolute;bottom:-74px;left:-55px;z-index:-1}
+.arcade .orbit #stage{container-type:inline-size}
+.orbit #stage:before,.orbit #stage:after{content:"";position:absolute;aspect-ratio:1;pointer-events:none;z-index:-1;background:center/contain no-repeat}
+.orbit #stage:before{width:min(30cqw,300px);left:-2%;bottom:-5%;background-image:var(--large)}
+.orbit #stage:after{width:min(19cqw,190px);right:1%;top:2%;background-image:var(--small)}
+@container (max-width:740px){
+ .orbit #stage:before{position:relative;width:clamp(104px,30cqw,142px);left:auto;bottom:auto;margin:-14px auto -22px}
+ .orbit #stage:after{width:20cqw;right:0;top:0}
+}
 .orbit .estimate input{width:100px;text-align:center;font-size:24px}
 .orbit .stars{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(95%,440px)}
 .orbit .stars:has(button:last-child:nth-child(6)){grid-template-columns:repeat(3,1fr)}
@@ -37,7 +56,7 @@
 .orbit .rating{color:#ffdc70;font-size:54px}
 .arcade #choices button:not(.car){background:#214364;color:white;min-width:145px}
 @media(max-width:540px){.arcade .controls select{width:100%}.arcade .controls button{flex:1}.arcade #choices{gap:5px}.arcade .car b{max-width:74px}.arcade #feedback{min-height:2.7em}}
-@media(max-height:500px){.arcade #play{gap:6px;padding:6px}.arcade #stage{min-height:150px;gap:6px}.train .parcel{height:80px}.train .stamp{width:32px}.orbit .stars{gap:4px}.orbit .stars button{width:44px;min-height:44px}.arcade .car{padding:3px}}
+@media(max-height:500px){.arcade #play{gap:6px;padding:6px}.arcade #stage{min-height:150px;gap:6px}.train .stamp{width:32px}.orbit .stars{gap:4px}.orbit .stars button{width:44px;min-height:44px}.arcade .car{padding:3px}}
 .orbit .stars button{border:0;border-radius:0;clip-path:polygon(50% 0,65% 27%,99% 35%,76% 60%,81% 96%,50% 81%,19% 96%,24% 60%,1% 35%,35% 27%);font-size:clamp(15px,3vw,19px);padding-top:3px}
 .orbit .stars button:focus-visible{background:white}
 .orbit .stars button:disabled{opacity:.35}

@@ -2,9 +2,20 @@
  const $=id=>document.getElementById(id),stage=$('stage'),choices=$('choices'),note=$('feedback');
  const names=['Touch stars 1 to 6 in order','Touch stars 1 to 12 in order','Pack your school bag','Tidy your desk'];
  let mission,estimate,began,next;
+ // DiceBear Planets (CC0), paired by mission.
+ const worlds=[['Ina','Doria'],['Carmen','Elin'],['Enid','Basil'],['Reza','Ayla']];
  const previous=[];
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function showPlanets(){
+  const prefix=reduced.matches?'still-':'';
+  const [large,small]=worlds[mission];
+  stage.style.setProperty('--large','url("../time-travelers/planets/'+prefix+large+'.svg")');
+  stage.style.setProperty('--small','url("../time-travelers/planets/'+prefix+small+'.svg")');
+ }
+ reduced.addEventListener('change',showPlanets);
  function setup(){
   mission=$('mode').selectedIndex;
+  showPlanets();
   $('mode').disabled=false;
   const seconds=previous[mission]?.estimate??[10,20,60,120][mission];
   stage.innerHTML='<h2>'+names[mission]+'</h2><label for="estimate">How many seconds will it take?</label><div class="estimate"><button id="minus" aria-label="Decrease estimate">−</button><input id="estimate" type="number" min="1" max="3600" value="'+seconds+'"><button id="plus" aria-label="Increase estimate">+</button></div>';
@@ -33,7 +44,7 @@
     else note.textContent='Find star '+(++next)+'.';
    };
   }else{
-   stage.innerHTML='<h2>'+names[mission]+'</h2><div class="planet" aria-hidden="true"></div>';
+   stage.innerHTML='<h2>'+names[mission]+'</h2>';
    note.textContent='The clock is running. Tap Done when you return.';
    choices.innerHTML='<button id="done">Done</button>';$('done').onclick=finish;
   }

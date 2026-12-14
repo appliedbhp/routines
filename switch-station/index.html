@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" as="image" href="coach.png"><link rel="preload" as="image" href="crossing.jpeg">
 <title>Switch Station · Routines Arcade</title>
 <meta name="description" content="Send parcels to the right train car. Watch for the rule to switch between color and shape.">
 <link rel="canonical" href="https://routines.getadhd.care/switch-station/">
@@ -9,6 +10,6 @@
  <section id="play" class="train" aria-label="Switch Station">
  <div class="controls"><select id="mode" aria-label="Choose a rule"><option value="switch">Switch rules</option><option value="color">Color practice</option><option value="shape">Shape practice</option></select>
  <button id="reset">Reset</button><button id="full">Full screen</button></div>
- <div id="stage"></div><div id="feedback" role="status"></div><div id="choices"></div>
+ <div id="stage"><div class="crossing" id="track"></div></div><div id="feedback" role="status"></div><div id="choices"></div>
  <dialog id="guide"><h2>Switch Station</h2><p>Each parcel has a color and a shape. Use only the rule on the sign. Choose a car by tapping it or pressing 1, 2 or 3. If you miss, try the same parcel again. Sort all 12 to send the train off.</p><form method="dialog"><button>Got it</button></form></dialog>
  </section></main><script type="module" src="../bugs/widget.js"></script></body></html>
