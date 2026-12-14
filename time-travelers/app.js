@@ -14,6 +14,7 @@
  }
  reduced.addEventListener('change',showPlanets);
  function setup(){
+  $('afterGame').hidden=true;
   mission=$('mode').selectedIndex;
   showPlanets();
   $('mode').disabled=false;
@@ -51,6 +52,7 @@
   began=performance.now();
  }
  function finish(){
+  $('afterGame').hidden=false;
   const {actual,delta,stars}=Arcade.result(estimate,performance.now()-began);
   previous[mission]={estimate,actual};
   stage.innerHTML='<div class="rating" aria-label="'+stars+' of 3 stars">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</div><h2>'+actual+' seconds</h2><div>Your estimate was '+estimate+' seconds.</div>';

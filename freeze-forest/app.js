@@ -59,6 +59,7 @@
   $('scene').dataset.phase=paused?'paused':phase;
   $('scene').classList.toggle('finish',Forest.atCave(state));
   $('actions').hidden=done;
+  $('afterGame').hidden=!done;
   $('replay').hidden=!done;
   $('nextTrail').hidden=!done||trail.selectedIndex===trails.length-1;
   $('keys').hidden=done;

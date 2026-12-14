@@ -5,11 +5,20 @@
 <meta name="description" content="Send parcels to the right train car. Watch for the rule to switch between color and shape.">
 <link rel="canonical" href="https://routines.getadhd.care/switch-station/">
 <link rel="stylesheet" href="../supports/style.css"><link rel="stylesheet" href="../css/workspace.css"><link rel="stylesheet" href="../css/visual-system.css"><link rel="stylesheet" href="../css/arcade.css">
-<script defer src="../js/workspace.js"></script><script defer src="../js/arcade-model.js"></script><script defer src="../js/arcade-controls.js"></script><script defer src="app.js"></script></head>
+<script defer src="../js/workspace.js"></script><script defer src="../js/arcade-model.js"></script><script defer src="../js/arcade-controls.js"></script><script defer src="app.js"></script><link rel="stylesheet" href="../css/game-learning.css"></head>
 <body><main class="arcade"><header><h1>Switch Station</h1><button id="how">How to play</button></header>
+<details class="family-guide"><summary>For parents · ADHD and switching rules</summary>
+<p><strong>What your child practices</strong> — Your child checks the sign, then picks a car by color or shape. When the rule changes, they have to set aside the last rule. In practice mode, they stick with one rule and ignore the other feature.</p>
+<p><strong>How ADHD can show up</strong> — With ADHD, a child may act on the old rule before noticing the new one. Notice when they pause to check the sign, even if they pick the wrong car.</p>
+<p><strong>Try it together</strong> — When plans change, point to the new step and say, “What are we doing now?” Give your child a moment to look.</p>
+<p><small>This game offers practice. It can’t tell you whether a child has ADHD. <a href="https://www.nimh.nih.gov/health/publications/attention-deficit-hyperactivity-disorder-what-you-need-to-know" target="_blank" rel="noopener">Learn about ADHD from NIMH</a></small></p></details>
+
  <section id="play" class="train" aria-label="Switch Station">
  <div class="controls"><select id="mode" aria-label="Choose a rule"><option value="switch">Switch rules</option><option value="color">Color practice</option><option value="shape">Shape practice</option></select>
  <button id="reset">Reset</button><button id="full">Full screen</button></div>
- <div id="stage"><div class="crossing" id="track"></div></div><div id="feedback" role="status"></div><div id="choices"></div>
+ <div id="stage"><div class="crossing" id="track"></div></div><div id="feedback" role="status"></div>
+<div class="game-reflection" role="region" aria-label="After the game" id="afterGame" hidden><strong>Pause and check</strong><small>With ADHD, you might pick before you notice a new rule. Pick a question to think or talk about.</small>
+<ol><li>Which did you notice first, the color or the shape?</li><li>What helped you check the sign before picking a car?</li><li>If a teacher changes the directions, what could remind you to pause and check?</li></ol></div>
+<div id="choices"></div>
  <dialog id="guide"><h2>Switch Station</h2><p>Each parcel has a color and a shape. Use only the rule on the sign. Choose a car by tapping it or pressing 1, 2 or 3. If you miss, try the same parcel again. Sort all 12 to send the train off.</p><form method="dialog"><button>Got it</button></form></dialog>
  </section></main><script type="module" src="../bugs/widget.js"></script></body></html>

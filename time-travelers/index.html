@@ -4,11 +4,20 @@
 <meta name="description" content="Guess how long a mission will take, then try it and compare your estimate with the clock.">
 <link rel="canonical" href="https://routines.getadhd.care/time-travelers/">
 <link rel="stylesheet" href="../supports/style.css"><link rel="stylesheet" href="../css/workspace.css"><link rel="stylesheet" href="../css/visual-system.css"><link rel="stylesheet" href="../css/arcade.css">
-<script defer src="../js/workspace.js"></script><script defer src="../js/arcade-model.js"></script><script defer src="../js/arcade-controls.js"></script><script defer src="app.js"></script></head>
+<script defer src="../js/workspace.js"></script><script defer src="../js/arcade-model.js"></script><script defer src="../js/arcade-controls.js"></script><script defer src="app.js"></script><link rel="stylesheet" href="../css/game-learning.css"></head>
 <body><main class="arcade"><header><h1>Time Travelers</h1><button id="how">How to play</button></header>
+<details class="family-guide"><summary>For parents · ADHD and time estimates</summary>
+<p><strong>What your child practices</strong> — Your child guesses how long a task will take, tries it with the clock hidden, then compares the guess with the time it took.</p>
+<p><strong>How ADHD can show up</strong> — ADHD can make it hard to plan how much time to leave for a task. A surprising result gives your child useful information for the next plan. Praise a thoughtful guess, even when it’s far off.</p>
+<p><strong>Try it together</strong> — Guess how long putting on shoes will take. Time it together, then decide when to start tomorrow.</p>
+<p><small>This game offers practice. It can’t tell you whether a child has ADHD. <a href="https://www.nimh.nih.gov/health/publications/attention-deficit-hyperactivity-disorder-what-you-need-to-know" target="_blank" rel="noopener">Learn about ADHD from NIMH</a></small></p></details>
+
  <section id="play" class="orbit" aria-label="Time Travelers">
  <div class="controls"><select id="mode" aria-label="Choose a mission"><option>Star path · 6 stars</option><option>Orbit · 12 stars</option><option>Pack a school bag</option><option>Tidy a desk</option></select>
  <button id="reset">Reset</button><button id="full">Full screen</button></div>
- <div id="stage"></div><div id="feedback" role="status"></div><div id="choices"></div>
+ <div id="stage"></div><div id="feedback" role="status"></div>
+<div class="game-reflection" role="region" aria-label="After the game" id="afterGame" hidden><strong>Notice how time feels</strong><small>With ADHD, it can be easy to lose track of time. Pick a question to think or talk about.</small>
+<ol><li>Did the mission take more time, less time, or about what you guessed?</li><li>Which part took up more of your attention than you expected?</li><li>What could help you plan enough time to get ready tomorrow?</li></ol></div>
+<div id="choices"></div>
  <dialog id="guide"><h2>Time Travelers</h2><p>Pick a mission and guess how many seconds you need. Launch starts a hidden stopwatch. Complete the mission to see your time. Every finish earns a star. Close estimates earn up to three. Try again using what you learned.</p><form method="dialog"><button>Got it</button></form></dialog>
  </section></main><script type="module" src="../bugs/widget.js"></script></body></html>

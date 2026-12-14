@@ -4,8 +4,14 @@
 <meta name="description" content="Guide a fox through the forest in a free stop-and-go game. Practice noticing cues, pausing and starting again.">
 <link rel="canonical" href="https://routines.getadhd.care/freeze-forest/">
 <link rel="stylesheet" href="../supports/style.css"><link rel="stylesheet" href="../css/workspace.css"><link rel="stylesheet" href="../css/visual-system.css"><link rel="stylesheet" href="style.css">
-<script defer src="../js/workspace.js"></script><script defer src="model.js"></script><script defer src="app.js"></script></head>
+<script defer src="../js/workspace.js"></script><script defer src="model.js"></script><script defer src="app.js"></script><link rel="stylesheet" href="../css/game-learning.css"></head>
 <body><main class="forest"><header><div><h1>Freeze Forest</h1>Help Fargo reach the ice cave.</div><button id="how">How to play</button></header>
+<details class="family-guide"><summary>For parents · ADHD and impulse control</summary>
+<p><strong>What your child practices</strong> — Your child watches for a new sign, stops the last action and chooses whether Fargo should walk, run or freeze.</p>
+<p><strong>How ADHD can show up</strong> — For a child with ADHD, stopping in the middle of something fun can take extra effort. Notice when your child spots a cue or gets back on track after a missed one.</p>
+<p><strong>Try it together</strong> — Agree on a hand signal for pausing during play. Practice it together, then give a clear signal to start again.</p>
+<p><small>This game offers practice. It can’t tell you whether a child has ADHD. <a href="https://www.nimh.nih.gov/health/publications/attention-deficit-hyperactivity-disorder-what-you-need-to-know" target="_blank" rel="noopener">Learn about ADHD from NIMH</a></small></p></details>
+
 <section id="game" tabindex="-1" aria-label="Freeze Forest">
 <div class="bar"><select aria-label="Trail difficulty" id="trail"></select><button id="sound" aria-pressed="false">Sound off</button><button id="pause" disabled>Pause</button><button id="reset">Reset</button><button id="full">Full screen</button></div>
 <div id="scene" aria-hidden="true">
@@ -21,6 +27,9 @@
 <button id="run" aria-keyshortcuts="R">Run <kbd>R</kbd></button>
 <button id="freeze" aria-keyshortcuts="F Space">Freeze <kbd>F</kbd></button>
 </div>
+
+<div class="game-reflection" role="region" aria-label="After the game" id="afterGame" hidden><strong>Spot the signal</strong><small>With ADHD, stopping in the middle of something fun can be tricky. Pick a question to think or talk about.</small>
+<ol><li>Which sign was easiest to spot while Fargo was moving?</li><li>What helped you stop when you wanted to keep running?</li><li>When playtime ends, what signal would help you switch to the next thing?</li></ol></div>
 <button hidden id="nextTrail">Next trail</button><button hidden id="replay">Play again</button>
 <p id="keys">Tap once to switch actions. Space also freezes Fargo.</p>
 <dialog id="guide"><h2>Reach the ice cave</h2><p>Match the sign above Fargo. Tap a button or press its key once. Fargo keeps doing what you chose until you switch.</p><p><b>W · Walk</b> to take slow steps.<br><b>R · Run</b> to speed up.<br><b>F or Space · Freeze</b> to crouch and stop.</p><p>When the sign changes, choose the new action. If you miss one, the sign waits for you. The first Walk starts the trail. Each new sign earns 3 points within one second, 2 within two seconds, or 1 for a slower correct switch.</p><p>Wrong choices cost 1 point, then 2, then 3 for each additional mistake in a row. Your score stays at or above zero. Correct the action to reset the penalty and earn points on the next sign. Reach your trail’s target to get to the cave.</p><form method="dialog"><button>Got it</button></form></dialog>

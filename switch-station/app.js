@@ -62,6 +62,7 @@
  function show(){
   const {cards,index,first}=state;
   const card=cards[index];
+  $('afterGame').hidden=!!card;
   if(!card){
    arrive('All aboard!',true);
    $('feedback').textContent='All parcels delivered! You matched '+first+' on your first try.';
